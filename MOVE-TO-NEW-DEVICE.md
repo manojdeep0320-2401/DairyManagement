@@ -18,6 +18,7 @@ This repository includes the source code, EF Core migrations, and a SQL Server b
    ```
 
    The script stops if a database named `DairyManagement` already exists; it does not overwrite an existing database.
+   The restored `.mdf` and `.ldf` files are placed in the repository's `Database` folder.
 
 4. Restore packages and start the web app:
 

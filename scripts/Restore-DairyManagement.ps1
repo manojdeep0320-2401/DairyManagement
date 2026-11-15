@@ -1,8 +1,9 @@
 $ErrorActionPreference = 'Stop'
 
 $backupPath = Join-Path $PSScriptRoot '..\database-backups\DairyManagement.bak' | Resolve-Path
-$dataPath = Join-Path $env:USERPROFILE 'DairyManagement.mdf'
-$logPath = Join-Path $env:USERPROFILE 'DairyManagement_log.ldf'
+$databaseDirectory = Join-Path $PSScriptRoot '..\Database'
+$dataPath = Join-Path $databaseDirectory 'DairyManagement.mdf'
+$logPath = Join-Path $databaseDirectory 'DairyManagement_log.ldf'
 
 if (-not (Get-Command sqlcmd -ErrorAction SilentlyContinue)) {
     throw 'sqlcmd was not found. Install SQL Server Express LocalDB and SQL command-line tools first.'
@@ -26,6 +27,8 @@ $checkDatabase = "IF DB_ID(N'DairyManagement') IS NOT NULL THROW 50000, 'DairyMa
 if ($LASTEXITCODE -ne 0) {
     throw 'DairyManagement already exists or LocalDB could not be reached. No restore was performed.'
 }
+
+New-Item -ItemType Directory -Path $databaseDirectory -Force | Out-Null
 
 $backupSqlPath = $backupPath.Path.Replace("'", "''")
 $dataSqlPath = $dataPath.Replace("'", "''")
