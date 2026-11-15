@@ -547,8 +547,9 @@ public sealed partial class ChillingOperationsService(ApplicationDbContext db, I
         var batchIds = balances.Select(x => x.BatchId).Distinct().ToArray();
         var batchInfo = await Db.MilkBatches.AsNoTracking().Where(x => x.TenantId == tenant && batchIds.Contains(x.Id))
             .Select(x => new { x.Id, x.CreatedAtUtc, x.QualityStatus }).ToDictionaryAsync(x => x.Id, ct);
+        var now = DateTimeOffset.UtcNow;
         var reserved = await Db.DistributionStockReservations.AsNoTracking().Where(x => x.TenantId == tenant
-                && x.TankId == tankId && x.Status == StockReservationStatus.Active && x.ExpiresAtUtc > DateTimeOffset.UtcNow)
+                && x.TankId == tankId && x.Status == StockReservationStatus.Active && x.ExpiresAtUtc > now)
             .GroupBy(x => x.BatchId).Select(g => new { BatchId = g.Key, Quantity = g.Sum(x => x.QuantityLitres) })
             .ToDictionaryAsync(x => x.BatchId, x => x.Quantity, ct);
         var available = balances.Where(x => batchInfo.ContainsKey(x.BatchId)

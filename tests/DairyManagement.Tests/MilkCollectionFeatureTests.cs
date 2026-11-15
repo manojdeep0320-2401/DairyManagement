@@ -3,6 +3,7 @@ using DairyManagement.Core.Entities;
 using DairyManagement.Core.Security;
 using DairyManagement.Data.Operations;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Xunit;
 
 namespace DairyManagement.Tests;
@@ -438,16 +439,27 @@ public sealed class MilkCollectionFeatureTests
 
         var first = await sync.SyncAsync(new SyncMilkCollectionsRequest([request]), TestContext.Current.CancellationToken);
         Assert.Equal(MilkCollectionSyncOutcome.Accepted, Assert.Single(first.Results).Outcome);
-        var stored = await fixture.Db.MilkCollections.SingleAsync(x => x.ClientEntryId == request.ClientEntryId,
+        var stored = await fixture.Db.MilkCollections.AsNoTracking().SingleAsync(x => x.ClientEntryId == request.ClientEntryId,
             TestContext.Current.CancellationToken);
+        Assert.Equal(request.FarmerId, stored.FarmerId);
+        Assert.Equal(request.CollectionDate, stored.CollectionDate);
+        Assert.Equal(request.ShiftType, stored.ShiftType);
+        Assert.Equal(request.MilkType, stored.MilkType);
+        Assert.Equal(request.QuantityLitres, stored.QuantityLitres);
+        Assert.Equal(request.FatPercentage, stored.FatPercentage);
+        Assert.Equal(request.SNFPercentage, stored.SNFPercentage);
+        Assert.Equal(request.CollectorId, stored.CollectorId);
+        Assert.Equal(request.RouteId, stored.RouteId);
         Assert.Equal(request.Latitude, stored.Latitude);
         Assert.Equal(request.Longitude, stored.Longitude);
         Assert.Equal(request.LocationAccuracyMeters, stored.LocationAccuracyMeters);
+        Assert.Equal(NormalizePersistedTimestamp(request.LocationCapturedAtUtc), stored.LocationCapturedAtUtc);
         Assert.Equal(request.DeviceId, stored.DeviceId);
-        Assert.Equal(request.ClientCreatedAtUtc, stored.ClientCreatedAtUtc);
+        Assert.Equal(NormalizePersistedTimestamp(request.ClientCreatedAtUtc), stored.ClientCreatedAtUtc);
 
         var retry = await sync.SyncAsync(new SyncMilkCollectionsRequest([request]), TestContext.Current.CancellationToken);
-        Assert.Equal(MilkCollectionSyncOutcome.AlreadyProcessed, Assert.Single(retry.Results).Outcome);
+        var retryResult = Assert.Single(retry.Results);
+        Assert.True(retryResult.Outcome == MilkCollectionSyncOutcome.AlreadyProcessed, retryResult.Message);
         var status = await sync.GetStatusAsync([request.ClientEntryId], TestContext.Current.CancellationToken);
         Assert.Equal(stored.Id, Assert.Single(status.Results).CollectionId);
 
@@ -530,6 +542,14 @@ public sealed class MilkCollectionFeatureTests
 
     private static CreateMilkCollectionRequest Request(Guid farmerId, DateOnly day, decimal quantity, decimal fat, decimal snf) =>
         new(farmerId, day, ShiftType.Morning, MilkType.Cow, quantity, fat, snf, null, null, Guid.NewGuid());
+
+    private static DateTimeOffset? NormalizePersistedTimestamp(DateTimeOffset? value)
+    {
+        if (!value.HasValue) return null;
+        var converter = new DateTimeOffsetToBinaryConverter();
+        var utc = value.Value.ToUniversalTime();
+        return converter.ConvertFromProviderTyped(converter.ConvertToProviderTyped(utc));
+    }
 
     private static CreateMilkCollectionCorrectionRequest CorrectionRequest(MilkCollectionDetails item, string reason, decimal quantity) =>
         new(reason, item.RowVersion, item.FarmerId, item.CollectionDate, item.ShiftType, item.MilkType,

@@ -6,6 +6,7 @@ using DairyManagement.Core.Contracts;
 using DairyManagement.Core.Entities;
 using DairyManagement.Data.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace DairyManagement.Data.Operations;
 
@@ -15,6 +16,8 @@ public sealed class MilkCollectionService(
     IMilkRateCalculator rateCalculator)
     : TenantOperationsServiceBase(db, tenantContext), IMilkCollectionService
 {
+    private static readonly DateTimeOffsetToBinaryConverter PersistedTimestampConverter = new();
+
     public async Task<MilkCollectionSettingsDetails?> GetSettingsAsync(CancellationToken cancellationToken)
     {
         var tenantId = RequireTenantId();
@@ -546,19 +549,36 @@ public sealed class MilkCollectionService(
 
     private async Task<MilkCollectionCreateResult> ResolveDuplicateAsync(MilkCollection existing, CreateMilkCollectionRequest request, CancellationToken cancellationToken)
     {
-        var same = existing.FarmerId == request.FarmerId && existing.CollectionDate == request.CollectionDate
-            && existing.ShiftType == request.ShiftType && existing.MilkType == request.MilkType
-            && existing.QuantityLitres == request.QuantityLitres && existing.FatPercentage == request.FatPercentage
-            && existing.SNFPercentage == request.SNFPercentage
-            && existing.Latitude == request.Latitude && existing.Longitude == request.Longitude
-            && existing.LocationAccuracyMeters == request.LocationAccuracyMeters
-            && existing.LocationCapturedAtUtc == request.LocationCapturedAtUtc?.ToUniversalTime()
-            && existing.DeviceId == (string.IsNullOrWhiteSpace(request.DeviceId) ? null : request.DeviceId.Trim())
-            && existing.ClientCreatedAtUtc == request.ClientCreatedAtUtc?.ToUniversalTime()
-            && (!request.CollectorId.HasValue || existing.CollectorId == request.CollectorId)
-            && (!request.RouteId.HasValue || existing.RouteId == request.RouteId);
-        if (!same) throw new OperationalOperationException("This client entry ID was already used for different collection data.", isConflict: true);
+        var differentFields = new List<string>();
+        if (existing.FarmerId != request.FarmerId) differentFields.Add(nameof(request.FarmerId));
+        if (existing.CollectionDate != request.CollectionDate) differentFields.Add(nameof(request.CollectionDate));
+        if (existing.ShiftType != request.ShiftType) differentFields.Add(nameof(request.ShiftType));
+        if (existing.MilkType != request.MilkType) differentFields.Add(nameof(request.MilkType));
+        if (existing.QuantityLitres != request.QuantityLitres) differentFields.Add(nameof(request.QuantityLitres));
+        if (existing.FatPercentage != request.FatPercentage) differentFields.Add(nameof(request.FatPercentage));
+        if (existing.SNFPercentage != request.SNFPercentage) differentFields.Add(nameof(request.SNFPercentage));
+        if (existing.Latitude != request.Latitude) differentFields.Add(nameof(request.Latitude));
+        if (existing.Longitude != request.Longitude) differentFields.Add(nameof(request.Longitude));
+        if (existing.LocationAccuracyMeters != request.LocationAccuracyMeters) differentFields.Add(nameof(request.LocationAccuracyMeters));
+        if (existing.LocationCapturedAtUtc != NormalizePersistedTimestamp(request.LocationCapturedAtUtc)) differentFields.Add(nameof(request.LocationCapturedAtUtc));
+        if (existing.DeviceId != (string.IsNullOrWhiteSpace(request.DeviceId) ? null : request.DeviceId.Trim())) differentFields.Add(nameof(request.DeviceId));
+        if (existing.ClientCreatedAtUtc != NormalizePersistedTimestamp(request.ClientCreatedAtUtc)) differentFields.Add(nameof(request.ClientCreatedAtUtc));
+        if (request.CollectorId.HasValue && existing.CollectorId != request.CollectorId) differentFields.Add(nameof(request.CollectorId));
+        if (request.RouteId.HasValue && existing.RouteId != request.RouteId) differentFields.Add(nameof(request.RouteId));
+        if (differentFields.Count > 0)
+            throw new OperationalOperationException($"This client entry ID was already used for different collection data ({string.Join(", ", differentFields)}).", isConflict: true);
         return new MilkCollectionCreateResult((await ToDetailsAsync(existing, cancellationToken)), true);
+    }
+
+    // SQLite tests use DateTimeOffsetToBinaryConverter, which trims sub-millisecond ticks.
+    // SQL Server stores datetimeoffset at full precision, so keep the normalized UTC value there.
+    private DateTimeOffset? NormalizePersistedTimestamp(DateTimeOffset? value)
+    {
+        if (!value.HasValue) return null;
+        var utc = value.Value.ToUniversalTime();
+        return string.Equals(Db.Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal)
+            ? PersistedTimestampConverter.ConvertFromProviderTyped(PersistedTimestampConverter.ConvertToProviderTyped(utc))
+            : utc;
     }
 
     private async Task<MilkCollectionDetails> ToDetailsAsync(MilkCollection item, CancellationToken cancellationToken)
