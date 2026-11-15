@@ -1,0 +1,17 @@
+@model DairyManagement.Web.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Sign in"; }
+<div class="auth-card">
+    <a class="brand auth-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">D</span><span>DairyFlow<small>MANAGEMENT</small></span></a>
+    <div class="eyebrow">WELCOME BACK</div><h1>Sign in to your account</h1><p class="muted">Manage your dairy workspace securely.</p>
+    <form asp-action="Login" method="post" class="mt-4">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label">Email address</label><input asp-for="Email" class="form-control form-control-lg" autocomplete="username" placeholder="you@dairy.in" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label">Password</label><input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" placeholder="Enter your password" /><span asp-validation-for="Password" class="text-danger small"></span></div>
+        <div class="d-flex justify-content-between align-items-center mb-4"><label class="form-check"><input asp-for="RememberMe" class="form-check-input" /><span class="form-check-label">Remember me</span></label><a asp-action="ForgotPassword" class="small">Forgot password?</a></div>
+        <button class="btn btn-primary btn-lg w-100">Sign in</button>
+    </form>
+    <div class="d-flex justify-content-between mt-3"><a asp-controller="Saas" asp-action="Plans" class="small">Subscription plans</a><a asp-controller="Saas" asp-action="Register" class="small">Register a dairy</a></div>
+    <div class="auth-foot">Protected sign-in · Your account is secured with encrypted credentials</div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

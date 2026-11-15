@@ -1,0 +1,7 @@
+.u-number { font-variant-numeric: tabular-nums lining-nums; }
+.u-muted { color: var(--color-text-secondary) !important; }
+.u-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+.u-divider { height: 1px; border: 0; background: var(--color-border-soft); }
+.u-surface { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-xs); }
+.text-primary { color: var(--color-primary-hover) !important; }
+.bg-primary-subtle { color: #5b21b6 !important; background: var(--color-primary-soft) !important; }

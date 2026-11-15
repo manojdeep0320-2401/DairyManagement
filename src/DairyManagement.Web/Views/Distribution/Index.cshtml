@@ -1,0 +1,251 @@
+@model DairyManagement.Web.ViewModels.DistributionPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var key = Model.PageKey;
+}
+<div class="page-heading d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div><div class="eyebrow">DISTRIBUTION</div><h1>@Model.Title</h1><p class="text-muted">@Model.Description</p></div>
+</div>
+<nav class="d-flex gap-2 flex-wrap mb-3 small">
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Overview</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Customers">Customers</a><a class="btn btn-sm btn-outline-secondary" asp-action="Products">Products</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Rates">Selling rates</a><a class="btn btn-sm btn-outline-secondary" asp-action="Orders">Orders</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="RecurringOrders">Recurring</a><a class="btn btn-sm btn-outline-secondary" asp-action="Routes">Routes</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Availability">Stock</a><a class="btn btn-sm btn-outline-secondary" asp-action="Dispatches">Dispatch</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Deliveries">Deliveries</a><a class="btn btn-sm btn-outline-secondary" asp-action="Returns">Returns</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="QualityReview">Quality review</a><a class="btn btn-sm btn-outline-secondary" asp-action="Wastage">Wastage</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Invoices">Invoices</a><a class="btn btn-sm btn-outline-secondary" asp-action="Payments">Payments</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Outstanding">Outstanding</a><a class="btn btn-sm btn-outline-secondary" asp-action="Reports">Reports</a>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Settings">Settings</a>
+</nav>
+@if (Model.StatusMessage is not null) { <div class="alert alert-success">@Model.StatusMessage</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+
+@if (Model.Metrics.Count > 0)
+{
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    @foreach (var metric in Model.Metrics) { <div class="col"><div class="card h-100 shadow-sm border-0"><div class="card-body"><div class="small text-muted">@metric.Label</div><div class="fs-4 fw-semibold">@metric.Value</div>@if (metric.Hint is not null) { <div class="small text-muted">@metric.Hint</div> }</div></div></div> }
+    </div>
+}
+
+@if (key == "dashboard" || key == "reports")
+{
+    <form method="get" asp-action="@(key == "reports" ? "Reports" : "Index")" class="row g-2 mb-3">
+        <div class="col-auto"><label class="form-label" for="from">From</label><input class="form-control" type="date" id="from" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-auto"><label class="form-label" for="to">To</label><input class="form-control" type="date" id="to" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" /></div>
+        @if (key == "reports")
+        {
+            <div class="col-auto"><label class="form-label" for="centreId">Centre</label><select class="form-select" id="centreId" name="centreId"><option value="">All centres</option>@foreach (var centre in Model.Centres) { <option value="@centre.Value" selected="@(Model.SelectedCentreId?.ToString() == centre.Value ? "selected" : null)">@centre.Text</option> }</select></div>
+        }
+        <div class="col-auto align-self-end"><button class="btn btn-primary">Update report</button></div>
+    </form>
+}
+
+@if (key == "reports" && Model.ReportDetails is { } reportDetails)
+{
+    <div class="alert alert-info">@reportDetails.GrossMarginNote</div>
+    <div class="row g-3 mb-4">
+        @foreach (var reportTable in Model.ReportTables)
+        {
+            <div class="col-12 col-xl-6">
+                <section class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h5">@reportTable.Title</h2>
+                        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Item</th><th class="text-end">Litres</th><th class="text-end">Amount</th><th class="text-end">Lines</th></tr></thead>
+                            <tbody>
+                            @if (reportTable.Rows.Count == 0)
+                            {
+                                <tr><td colspan="4" class="text-muted text-center">No records in this period.</td></tr>
+                            }
+                            @foreach (var line in reportTable.Rows)
+                            {
+                                <tr><td>@line.Label</td><td class="text-end">@line.QuantityLitres.ToString("N3")</td><td class="text-end">@line.Amount.ToString("C")</td><td class="text-end">@line.Records</td></tr>
+                            }
+                            </tbody>
+                        </table></div>
+                        @if (reportTable.Title == "Payment collections" && Model.SelectedCentreId.HasValue)
+                        {
+                            <div class="small text-muted mt-2">Amounts include allocations to invoices delivered from the selected centre.</div>
+                        }
+                    </div>
+                </section>
+            </div>
+        }
+        <div class="col-12 col-xl-6">
+            <section class="card border-0 shadow-sm h-100"><div class="card-body">
+                <h2 class="h5">Customer outstanding</h2>
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Customer</th><th class="text-end">Receivable</th><th class="text-end">Committed</th><th class="text-end">Credit available</th><th>Overdue</th></tr></thead><tbody>
+                    @if (reportDetails.OutstandingCustomers.Count == 0) { <tr><td colspan="5" class="text-muted text-center">No active customers.</td></tr> }
+                    @foreach (var customer in reportDetails.OutstandingCustomers) { <tr><td>@customer.CustomerCode · @customer.CustomerName</td><td class="text-end">@customer.Outstanding.ToString("C")</td><td class="text-end">@customer.CommittedExposure.ToString("C")</td><td class="text-end">@customer.AvailableCredit.ToString("C")</td><td>@(customer.IsOverdue ? "Yes" : "No")</td></tr> }
+                </tbody></table></div>
+            </div></section>
+        </div>
+        <div class="col-12 col-xl-6">
+            <section class="card border-0 shadow-sm h-100"><div class="card-body">
+                <h2 class="h5">Overdue invoices <span class="text-muted fs-6">(up to 100 earliest due)</span></h2>
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Paid</th><th>Status</th></tr></thead><tbody>
+                    @if (reportDetails.OverdueInvoices.Count == 0) { <tr><td colspan="6" class="text-muted text-center">No overdue invoices.</td></tr> }
+                    @foreach (var invoice in reportDetails.OverdueInvoices) { <tr><td>@invoice.InvoiceNumber</td><td>@invoice.CustomerName</td><td>@invoice.DueDate.ToString("yyyy-MM-dd")</td><td class="text-end">@invoice.TotalAmount.ToString("C")</td><td class="text-end">@invoice.PaidAmount.ToString("C")</td><td>@invoice.Status</td></tr> }
+                </tbody></table></div>
+            </div></section>
+        </div>
+    </div>
+}
+
+@if (key == "customers")
+{
+    <form asp-action="Customers" method="get" class="d-flex gap-2 mb-3"><input class="form-control" name="search" value="@Model.Search" placeholder="Search customer name, code or phone" /><button class="btn btn-outline-primary">Search</button></form>
+    <details class="card card-body mb-3"><summary class="fw-semibold">Add customer</summary><form asp-action="CreateCustomer" method="post" class="row g-2 mt-2">
+        <div class="col-md-3"><label class="form-label">Customer code</label><input name="CustomerCode" class="form-control" required maxlength="32" /></div><div class="col-md-5"><label class="form-label">Full name / business</label><input name="CustomerName" class="form-control" required maxlength="160" /></div>
+        <div class="col-md-4"><label class="form-label">Type</label><select name="CustomerType" class="form-select"><option>Household</option><option>Shop</option><option>Hotel</option><option>Restaurant</option><option>Distributor</option><option>Other</option></select></div>
+        <div class="col-md-3"><label class="form-label">Phone</label><input name="MobileNumber" class="form-control" /></div><div class="col-md-3"><label class="form-label">Email</label><input name="Email" type="email" class="form-control" /></div><div class="col-md-6"><label class="form-label">Billing address</label><input name="BillingAddress" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">Tax registration (optional)</label><input name="TaxRegistrationNumber" class="form-control" /></div><div class="col-md-3"><label class="form-label">Credit limit</label><input name="CreditLimit" type="number" step="0.01" min="0" value="0" class="form-control" /></div><div class="col-md-3"><label class="form-label">Payment terms (days)</label><input name="PaymentTermsDays" type="number" min="0" max="365" value="0" class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-success">Save customer</button></div>
+    </form></details>
+}
+@if (key == "addresses")
+{
+    <details class="card card-body mb-3" open><summary class="fw-semibold">Add delivery address</summary><form asp-action="AddAddress" method="post" class="row g-2 mt-2"><input type="hidden" name="CustomerId" value="@Model.SelectedCustomerId" />
+        <div class="col-md-3"><label class="form-label">Label</label><input name="Label" value="Home" class="form-control" required /></div><div class="col-md-9"><label class="form-label">Address</label><input name="AddressLine" class="form-control" required /></div><div class="col-md-3"><label class="form-label">City</label><input name="City" class="form-control" /></div><div class="col-md-3"><label class="form-label">District</label><input name="District" class="form-control" /></div><div class="col-md-3"><label class="form-label">State</label><input name="State" class="form-control" /></div><div class="col-md-3"><label class="form-label">Postal code</label><input name="PostalCode" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">Latitude (optional)</label><input name="Latitude" type="number" step="any" class="form-control" /></div><div class="col-md-3"><label class="form-label">Longitude (optional)</label><input name="Longitude" type="number" step="any" class="form-control" /></div><div class="col-md-3 form-check align-self-end ms-2"><input name="IsDefault" type="checkbox" value="true" class="form-check-input" /><label class="form-check-label">Default address</label></div><div class="col-12"><button class="btn btn-success">Save address</button></div>
+    </form></details>
+}
+@if (key == "products")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Add milk product</summary><form asp-action="CreateProduct" method="post" class="row g-2 mt-2"><div class="col-md-3"><label class="form-label">Code</label><input name="ProductCode" class="form-control" required /></div><div class="col-md-4"><label class="form-label">Product name</label><input name="ProductName" class="form-control" required /></div><div class="col-md-2"><label class="form-label">Milk type</label><select name="MilkType" class="form-select"><option value="">Any pure type</option><option>Cow</option><option>Buffalo</option></select></div><div class="col-md-2"><label class="form-label">Unit</label><input name="UnitOfMeasure" value="Litre" class="form-control" /></div><div class="col-md-1 form-check align-self-end"><input name="RequiresMixedBatch" type="checkbox" value="true" class="form-check-input" /><label class="form-check-label">Mixed</label></div><div class="col-12"><button class="btn btn-success">Save product</button></div></form></details>
+}
+@if (key == "rates")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Submit selling rate for approval</summary><form asp-action="CreateRate" method="post" class="row g-2 mt-2"><div class="col-md-3"><label class="form-label">Customer (blank means tenant default)</label><select name="CustomerId" class="form-select"><option value="">Tenant default</option>@foreach(var c in Model.Customers){<option value="@c.Value">@c.Text</option>}</select></div><div class="col-md-3"><label class="form-label">Product</label><select name="ProductId" class="form-select" required><option value="">Select product</option>@foreach(var p in Model.Products){<option value="@p.Value">@p.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Rate per litre</label><input name="RatePerLitre" type="number" step="0.0001" min="0.0001" class="form-control" required /></div><div class="col-md-2"><label class="form-label">Effective from</label><input name="EffectiveFrom" type="date" class="form-control" required /></div><div class="col-md-2"><label class="form-label">Effective to (exclusive)</label><input name="EffectiveTo" type="date" class="form-control" /></div><div class="col-md-9"><label class="form-label">Reason</label><input name="Reason" class="form-control" /></div><div class="col-12"><button class="btn btn-success">Submit rate</button></div></form></details>
+}
+@if (key == "orders")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Create one-time order</summary><form asp-action="CreateOrder" method="post" class="row g-2 mt-2"><div class="col-md-3"><label class="form-label">Customer</label><select name="CustomerId" class="form-select" required><option value="">Select customer</option>@foreach(var c in Model.Customers){<option value="@c.Value">@c.Text</option>}</select></div><div class="col-md-3"><label class="form-label">Delivery address ID</label><select name="AddressId" class="form-select" required><option value="">Select address</option>@foreach(var a in Model.Addresses){<option value="@a.Value">@a.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Product</label><select name="ProductId" class="form-select" required><option value="">Select product</option>@foreach(var p in Model.Products){<option value="@p.Value">@p.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Quantity (L)</label><input name="QuantityLitres" type="number" min="0.001" step="0.001" class="form-control" required /></div><div class="col-md-2"><label class="form-label">Date</label><input name="DeliveryDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" required /></div><div class="col-md-2"><label class="form-label">Shift</label><select name="ShiftType" class="form-select"><option>Morning</option><option>Evening</option></select></div><div class="col-md-8"><label class="form-label">Notes</label><input name="Notes" class="form-control" /></div><div class="col-12"><button class="btn btn-success">Create draft order</button></div></form></details>
+}
+@if (key == "recurring")
+{
+    <div class="d-flex gap-2 flex-wrap mb-3"><form asp-action="GenerateRecurringOrders" method="post" class="d-flex gap-2"><input name="businessDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" /><button class="btn btn-outline-primary">Generate for date</button></form></div>
+    <details class="card card-body mb-3"><summary class="fw-semibold">Create recurring schedule</summary><form asp-action="CreateRecurringOrder" method="post" class="row g-2 mt-2"><div class="col-md-3"><label class="form-label">Customer</label><select name="customerId" class="form-select" required><option value="">Select</option>@foreach(var c in Model.Customers){<option value="@c.Value">@c.Text</option>}</select></div><div class="col-md-3"><label class="form-label">Address</label><select name="addressId" class="form-select" required><option value="">Select</option>@foreach(var a in Model.Addresses){<option value="@a.Value">@a.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Product</label><select name="productId" class="form-select" required><option value="">Select</option>@foreach(var p in Model.Products){<option value="@p.Value">@p.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Quantity L</label><input name="quantityLitres" type="number" min="0.001" step="0.001" class="form-control" required /></div><div class="col-md-2"><label class="form-label">Frequency</label><select name="frequency" class="form-select"><option>Daily</option><option>SelectedDays</option><option>Weekly</option></select></div><div class="col-md-2"><label class="form-label">Weekday mask (Mon=1 … Sun=64)</label><input name="daysOfWeekMask" type="number" min="1" max="127" value="127" class="form-control" /></div><div class="col-md-2"><label class="form-label">Shift</label><select name="shiftType" class="form-select"><option>Morning</option><option>Evening</option></select></div><div class="col-md-2"><label class="form-label">Start date</label><input name="startDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-md-2"><label class="form-label">End date</label><input name="endDate" type="date" class="form-control" /></div><div class="col-12"><button class="btn btn-success">Save schedule</button></div></form></details>
+}
+@if (key == "routes")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Create delivery route</summary><form asp-action="CreateRoute" method="post" class="row g-2 mt-2"><div class="col-md-3"><label class="form-label">Route code</label><input name="RouteCode" class="form-control" required /></div><div class="col-md-4"><label class="form-label">Route name</label><input name="RouteName" class="form-control" required /></div><div class="col-md-3"><label class="form-label">Centre (optional)</label><select name="CentreId" class="form-select"><option value="">Any centre</option>@foreach(var c in Model.Centres){<option value="@c.Value">@c.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Shift</label><select name="ShiftType" class="form-select"><option>Morning</option><option>Evening</option></select></div><div class="col-12"><button class="btn btn-success">Save route</button></div></form></details>
+    <div class="card card-body mb-3"><h2 class="h6">Add a customer stop</h2><form asp-action="AddRouteStop" method="post" class="row g-2"><div class="col-md-3"><select name="RouteId" class="form-select" required><option value="">Route</option>@foreach(var r in Model.Routes){<option value="@r.Value">@r.Text</option>}</select></div><div class="col-md-3"><select name="CustomerId" class="form-select" required><option value="">Customer</option>@foreach(var c in Model.Customers){<option value="@c.Value">@c.Text</option>}</select></div><div class="col-md-3"><select name="AddressId" class="form-select" required><option value="">Address</option>@foreach(var a in Model.Addresses){<option value="@a.Value">@a.Text</option>}</select></div><div class="col-md-1"><input name="Sequence" type="number" min="1" value="1" class="form-control" /></div><div class="col-md-2"><input name="PlannedQuantityLitres" type="number" min="0.001" step="0.001" placeholder="Planned L" class="form-control" /></div><div class="col-12"><button class="btn btn-outline-primary">Add stop</button></div></form></div>
+}
+@if (key == "availability")
+{
+    <form asp-action="Availability" method="get" class="d-flex gap-2 mb-3"><select name="centreId" asp-items="Model.Centres" class="form-select" required><option value="">Select centre</option></select><button class="btn btn-outline-primary">Check availability</button></form>
+}
+@if (key == "dispatches")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Create draft dispatch (one order line)</summary><form asp-action="CreateDispatch" method="post" class="row g-2 mt-2"><div class="col-md-2"><input name="DispatchNumber" class="form-control" placeholder="Dispatch number" required /></div><div class="col-md-2"><select name="CentreId" class="form-select" required><option value="">Centre</option>@foreach(var x in Model.Centres){<option value="@x.Value">@x.Text</option>}</select></div><div class="col-md-2"><select name="RouteId" class="form-select" required><option value="">Route</option>@foreach(var x in Model.Routes){<option value="@x.Value">@x.Text</option>}</select></div><div class="col-md-2"><select name="RouteAssignmentId" asp-items="Model.Assignments" class="form-select" required><option value="">Route assignment</option></select></div><div class="col-md-2"><input name="DispatchDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-md-2"><select name="ShiftType" class="form-select"><option>Morning</option><option>Evening</option></select></div><div class="col-md-3"><select name="OrderItemId" asp-items="Model.OrderItems" class="form-select" required><option value="">Order item</option></select></div><div class="col-md-3"><select name="TankId" asp-items="Model.Tanks" class="form-select" required><option value="">Tank</option></select></div><div class="col-md-3"><select name="BatchId" asp-items="Model.Batches" class="form-select" required><option value="">Accepted batch</option></select></div><div class="col-md-2"><input name="QuantityLitres" type="number" step="0.001" min="0.001" class="form-control" placeholder="Litres" required /></div><div class="col-12"><button class="btn btn-success">Create draft</button></div></form></details>
+}
+@if (key == "deliveries")
+{
+    <details class="card card-body mb-3" open><summary class="fw-semibold">Record delivery confirmation</summary><form asp-action="ConfirmDelivery" method="post" class="row g-2 mt-2"><div class="col-md-3"><select name="DispatchId" asp-items="Model.Dispatches" class="form-select" required><option value="">Dispatch</option></select></div><div class="col-md-3"><select name="CustomerId" asp-items="Model.Customers" class="form-select" required><option value="">Customer</option></select></div><div class="col-md-3"><select name="AddressId" asp-items="Model.Addresses" class="form-select" required><option value="">Address</option></select></div><div class="col-md-3"><select name="DispatchItemId" asp-items="Model.DispatchItems" class="form-select" required><option value="">Dispatch item</option></select></div><div class="col-md-2"><select name="Status" class="form-select"><option>Delivered</option><option>PartiallyDelivered</option><option>Failed</option></select></div><div class="col-md-2"><input name="DeliveredQuantityLitres" type="number" step="0.001" min="0" class="form-control" placeholder="Delivered L" /></div><div class="col-md-2"><input name="ReturnedQuantityLitres" type="number" step="0.001" min="0" class="form-control" placeholder="Returned L" /></div><div class="col-md-3"><input name="ReceiverName" class="form-control" placeholder="Receiver name" /></div><div class="col-md-3"><input name="ReceiverPhone" class="form-control" placeholder="Receiver phone" /></div><div class="col-md-4"><input name="Reason" class="form-control" placeholder="Reason for partial or failed delivery" /></div><div class="col-md-4"><select name="FailureReason" class="form-select"><option value="">Failure category</option><option>CustomerUnavailable</option><option>CustomerRefused</option><option>AddressNotFound</option><option>VehicleIssue</option><option>ProductIssue</option><option>Other</option></select></div><div class="col-md-3"><input name="Latitude" type="number" step="any" class="form-control" placeholder="Latitude (optional)" /></div><div class="col-md-3"><input name="Longitude" type="number" step="any" class="form-control" placeholder="Longitude (optional)" /></div><div class="col-md-3"><input name="GpsAccuracyMeters" type="number" step="any" class="form-control" placeholder="GPS accuracy m" /></div><div class="col-md-3"><input name="GpsCapturedAtUtc" type="datetime-local" class="form-control" /></div><div class="col-12"><button class="btn btn-success">Save delivery</button></div></form></details><details class="card card-body mb-3"><summary class="fw-semibold">Upload delivery proof (optional)</summary><form asp-action="UploadProof" method="post" enctype="multipart/form-data" class="row g-2 mt-2"><div class="col-md-6"><select name="confirmationId" asp-items="Model.DeliveryConfirmations" class="form-select" required><option value="">Delivery confirmation</option></select></div><div class="col-md-4"><input name="file" type="file" accept="image/jpeg,image/png,application/pdf" class="form-control" required /></div><div class="col-md-2"><button class="btn btn-outline-primary">Upload proof</button></div></form></details>@if (Model.Proofs.Count > 0) { <div class="card card-body mb-3"><h2 class="h6">Stored delivery proofs</h2><ul class="mb-0">@foreach (var proof in Model.Proofs) { <li><a asp-action="DeliveryProof" asp-route-id="@proof.Id">Download proof</a> · @proof.ConfirmationLabel · @proof.UploadedAtUtc.ToLocalTime().ToString("g") · @proof.ContentType</li> }</ul></div> }
+}
+@if (key == "returns")
+{
+    <details class="card card-body mb-3" open><summary class="fw-semibold">Receive returned milk</summary><form asp-action="ReceiveReturn" method="post" class="row g-2 mt-2"><div class="col-md-3"><select name="DispatchId" asp-items="Model.Dispatches" class="form-select" required><option value="">Dispatch</option></select></div><div class="col-md-3"><select name="DeliveryConfirmationId" asp-items="Model.DeliveryConfirmations" class="form-select" required><option value="">Delivery confirmation</option></select></div><div class="col-md-3"><select name="QuarantineTankId" asp-items="Model.Tanks" class="form-select" required><option value="">Quarantine tank</option></select></div><div class="col-md-3"><select name="DispatchItemId" asp-items="Model.DispatchItems" class="form-select" required><option value="">Dispatch item</option></select></div><div class="col-md-2"><input name="QuantityLitres" type="number" step="0.001" min="0.001" class="form-control" placeholder="Litres" required /></div><div class="col-md-7"><input name="Reason" class="form-control" placeholder="Return reason" required /></div><div class="col-md-2"><input name="TemperatureCelsius" type="number" step="0.1" class="form-control" placeholder="Temp °C" /></div><div class="col-12"><button class="btn btn-success">Receive into quarantine</button></div></form></details>
+}
+@if (key == "quality")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Record return quality recheck</summary><form asp-action="InspectReturn" method="post" class="row g-2 mt-2"><div class="col-md-3"><select name="returnItemId" asp-items="Model.ReturnItems" class="form-select" required><option value="">Return item</option></select></div><div class="col-md-3"><label class="form-label">Approved quality standard</label><select name="qualityStandardId" asp-items="Model.QualityStandards" class="form-select" required><option value="">Select current standard</option></select></div><div class="col-md-2"><input name="fatPercentage" type="number" step="0.01" class="form-control" placeholder="Fat %" /></div><div class="col-md-2"><input name="snfPercentage" type="number" step="0.01" class="form-control" placeholder="SNF %" /></div><div class="col-md-2"><input name="temperatureCelsius" type="number" step="0.1" class="form-control" placeholder="Temp °C" /></div><div class="col-12"><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Required adulteration assay</th><th>Result</th><th>Method</th></tr></thead><tbody>@foreach(var assayType in new[] { MilkAdulterationTestType.AddedWater, MilkAdulterationTestType.Starch, MilkAdulterationTestType.Detergent, MilkAdulterationTestType.Neutralizers, MilkAdulterationTestType.Urea }) { <tr><td><input type="hidden" name="assayTypes" value="@assayType" />@assayType</td><td><select name="assayResults" class="form-select form-select-sm" required><option value="">Select result</option><option>Negative</option><option>Positive</option><option>Inconclusive</option><option>NotTested</option></select></td><td><input name="assayMethods" class="form-control form-control-sm" placeholder="Test method" /></td></tr> }</tbody></table></div></div><div class="col-md-3"><input name="testMethod" class="form-control" placeholder="Quality test method" required /></div><div class="col-12"><p class="small text-muted mb-0">Record each adulteration assay. Any positive, inconclusive or untested result blocks release.</p></div><div class="col-12"><button class="btn btn-primary">Record inspection</button></div></form></details>
+    <details class="card card-body mb-3"><summary class="fw-semibold">Approve disposition after accepted quality</summary><form asp-action="ApproveDisposition" method="post" class="row g-2 mt-2"><div class="col-md-3"><select name="returnItemId" asp-items="Model.ReturnItems" class="form-select" required><option value="">Return item</option></select></div><div class="col-md-3"><select name="disposition" class="form-select"><option>Saleable</option><option>InternalUse</option></select></div><div class="col-md-3"><select name="destinationTankId" asp-items="Model.Tanks" class="form-select"><option value="00000000-0000-0000-0000-000000000000">For internal use, no tank</option></select></div><div class="col-md-3"><input name="reason" class="form-control" placeholder="Approval reason" required /></div><div class="col-12"><button class="btn btn-outline-primary">Approve disposition</button></div></form></details>
+}
+@if (key == "wastage")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Request wastage</summary><form asp-action="RequestWastage" method="post" class="row g-2 mt-2"><div class="col-md-4"><select name="returnItemId" asp-items="Model.ReturnItems" class="form-select"><option value="">Quarantined return (optional)</option></select></div><div class="col-md-4"><select name="dispatchItemId" asp-items="Model.DispatchItems" class="form-select"><option value="">In-transit dispatch item (optional)</option></select></div><div class="col-md-2"><input name="quantityLitres" type="number" step="0.001" min="0.001" class="form-control" placeholder="Litres" required /></div><div class="col-md-10"><input name="reason" class="form-control" placeholder="Wastage reason" required /></div><div class="col-12"><button class="btn btn-primary">Submit for approval</button></div></form></details>
+}
+@if (key == "invoices")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Create invoice from a delivered line</summary><form asp-action="CreateInvoice" method="post" class="row g-2 mt-2"><div class="col-md-3"><select name="CustomerId" asp-items="Model.Customers" class="form-select" required><option value="">Customer</option></select></div><div class="col-md-5"><select name="DeliveryConfirmationItemId" asp-items="Model.DispatchItems" class="form-select" required><option value="">Unbilled delivery line</option></select></div><div class="col-md-2"><input name="InvoiceDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-md-2"><input name="DiscountAmount" type="number" step="0.01" min="0" value="0" class="form-control" placeholder="Discount" /></div><div class="col-md-10"><input name="Reason" class="form-control" placeholder="Required when discount is used" /></div><div class="col-12"><button class="btn btn-success">Post invoice</button></div></form></details>
+}
+@if (key == "payments")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Record customer receipt</summary><form asp-action="RecordPayment" method="post" class="row g-2 mt-2"><div class="col-md-3"><select name="CustomerId" asp-items="Model.Customers" class="form-select" required><option value="">Customer</option></select></div><div class="col-md-2"><select name="Method" class="form-select"><option>Cash</option><option value="Upi">UPI</option><option>Bank</option><option>Other</option></select></div><div class="col-md-2"><input name="Amount" type="number" min="0.01" step="0.01" class="form-control" placeholder="Amount" required /></div><div class="col-md-2"><input name="BusinessDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-md-3"><input name="Reference" class="form-control" placeholder="Reference (required for bank)" /></div><div class="col-12"><label class="form-label">Invoice allocations (optional; add multiple as needed)</label><div id="payment-allocations"><div class="row g-2 mb-2 allocation-row"><div class="col-md-8"><select name="InvoiceIds" asp-items="Model.Invoices" class="form-select"><option value="">Unapplied receipt</option></select></div><div class="col-md-4"><input name="AllocationAmounts" type="number" step="0.01" min="0" value="0" class="form-control" placeholder="Amount allocated" /></div></div></div><button type="button" id="add-payment-allocation" class="btn btn-sm btn-outline-secondary">Add another invoice</button></div><div class="col-12"><button class="btn btn-success">Record receipt</button></div></form></details>
+}
+@if (key == "outstanding")
+{
+    <details class="card card-body mb-3"><summary class="fw-semibold">Approve order credit override</summary><form asp-action="OverrideCredit" method="post" class="row g-2 mt-2"><div class="col-md-4"><select name="customerId" asp-items="Model.Customers" class="form-select" required><option value="">Customer</option></select></div><div class="col-md-4"><select name="orderId" asp-items="Model.Orders" class="form-select" required><option value="">Order</option></select></div><div class="col-md-3"><input name="reason" class="form-control" placeholder="Reason" required /></div><div class="col-12"><button class="btn btn-warning">Approve override</button></div></form></details>
+}
+@if (key == "settings")
+{
+    <form asp-action="SaveSettings" method="post" class="card card-body row g-2"><div class="col-md-4"><label class="form-label">Time zone</label><input name="TimeZoneId" value="Asia/Kolkata" class="form-control" required /></div><div class="col-md-4"><label class="form-label">Reservation expiry hours</label><input name="ReservationExpiryHours" type="number" min="1" max="168" value="24" class="form-control" /></div><div class="col-md-4"><label class="form-label">Proof retention days</label><input name="ProofRetentionDays" type="number" min="1" max="3650" value="365" class="form-control" /></div><div class="col-12"><button class="btn btn-success">Save settings</button></div></form>
+}
+
+@if (Model.Headers.Count > 0)
+{
+    var showActions = key is "rates" or "orders" or "dispatches" or "wastage" or "invoices" or "payments";
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr>@foreach (var header in Model.Headers) { <th>@header</th> }@if (showActions) { <th>Actions</th> }</tr></thead>
+                <tbody>
+                @if (Model.Rows.Count == 0) { <tr><td colspan="@(Model.Headers.Count + (showActions ? 1 : 0))" class="text-center text-muted py-4">No records found.</td></tr> }
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var value in row.Values) { <td>@value</td> }
+                        @if (key == "rates" && row.Id.HasValue && row.Values.LastOrDefault() == "PendingApproval")
+                        {
+                            <td><form asp-action="ApproveRate" method="post" class="d-flex gap-1"><input type="hidden" name="id" value="@row.Id" /><input name="reason" class="form-control form-control-sm" placeholder="Approval reason" required /><button class="btn btn-sm btn-outline-success">Approve</button></form></td>
+                        }
+                        else if (key == "orders" && row.Id.HasValue)
+                        {
+                            <td><form asp-action="ConfirmOrder" method="post" class="d-inline"><input type="hidden" name="id" value="@row.Id" /><button class="btn btn-sm btn-outline-primary">Confirm</button></form></td>
+                        }
+                        else if (key == "dispatches" && row.Id.HasValue)
+                        {
+                            <td class="d-flex gap-1 flex-wrap">
+                                <form asp-action="SubmitDispatch" method="post"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="expectedVersion" value="@row.Version" /><button class="btn btn-sm btn-outline-primary">Submit</button></form>
+                                <form asp-action="ApproveDispatch" method="post"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="expectedVersion" value="@row.Version" /><input name="reason" class="form-control form-control-sm" placeholder="Approval reason" /><button class="btn btn-sm btn-outline-success">Approve</button></form>
+                                <form asp-action="PostDispatch" method="post"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="expectedVersion" value="@row.Version" /><button class="btn btn-sm btn-outline-dark">Post</button></form>
+                            </td>
+                        }
+                        else if (key == "wastage" && row.Id.HasValue)
+                        {
+                            <td><form asp-action="ReviewWastage" method="post" class="d-flex gap-1"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="expectedVersion" value="@row.Version" /><input name="reason" class="form-control form-control-sm" placeholder="Review reason" required /><select name="approve" class="form-select form-select-sm"><option value="true">Approve</option><option value="false">Reject</option></select><button class="btn btn-sm btn-outline-primary">Review</button></form></td>
+                        }
+                        else if (key == "invoices" && row.Id.HasValue)
+                        {
+                            <td class="d-flex gap-2 flex-wrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="InvoicePdf" asp-route-id="@row.Id">PDF</a>
+                                <form asp-action="CreateCreditNote" method="post" class="d-flex gap-1"><input type="hidden" name="invoiceId" value="@row.Id" /><input name="amount" type="number" min="0.01" step="0.01" class="form-control form-control-sm" placeholder="Credit amount" required /><input name="reason" class="form-control form-control-sm" placeholder="Reason" required /><button class="btn btn-sm btn-outline-warning">Credit note</button></form>
+                            </td>
+                        }
+                        else if (key == "payments" && row.Id.HasValue)
+                        {
+                            <td class="d-flex gap-2 flex-wrap">
+                                @if (row.Values.LastOrDefault() == "PendingConfirmation")
+                                {
+                                    <form asp-action="ConfirmBankPayment" method="post" class="d-flex gap-1 flex-wrap"><input type="hidden" name="paymentId" value="@row.Id" /><input name="reference" class="form-control form-control-sm" placeholder="Bank reference" required /><select name="invoiceId" asp-items="Model.Invoices" class="form-select form-select-sm"><option value="">Unapplied</option></select><input name="allocationAmount" type="number" min="0" step="0.01" value="0" class="form-control form-control-sm" placeholder="Allocate" /><button class="btn btn-sm btn-outline-success">Confirm bank receipt</button></form>
+                                }
+                                else if (row.Values.LastOrDefault() == "Confirmed")
+                                {
+                                    <form asp-action="ReversePayment" method="post" class="d-flex gap-1 flex-wrap"><input type="hidden" name="paymentId" value="@row.Id" /><input name="amount" type="number" min="0.01" step="0.01" class="form-control form-control-sm" placeholder="Reversal amount" required /><input name="reason" class="form-control form-control-sm" placeholder="Reason" required /><button class="btn btn-sm btn-outline-danger">Reverse</button></form>
+                                }
+                            </td>
+                        }
+                        else if (showActions) { <td></td> }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+@if (key == "payments")
+{
+    <script>
+        document.getElementById("add-payment-allocation")?.addEventListener("click", () => {
+            const container = document.getElementById("payment-allocations");
+            const clone = container?.querySelector(".allocation-row")?.cloneNode(true);
+            if (!clone || !container) return;
+            clone.querySelector("select").selectedIndex = 0;
+            clone.querySelector("input").value = "0";
+            container.appendChild(clone);
+        });
+    </script>
+}

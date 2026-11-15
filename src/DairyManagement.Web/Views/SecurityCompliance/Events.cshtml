@@ -1,0 +1,30 @@
+@model IReadOnlyList<SecurityEventView>
+@{
+    ViewData["Title"] = "Security events & alerts";
+    var alerts = (IReadOnlyList<SecurityAlertView>)ViewBag.Alerts;
+    var policies = (IReadOnlyList<SecurityPolicyView>)ViewBag.SecurityPolicies;
+}
+<div class="page-heading"><div><div class="eyebrow">MONITORING</div><h1>Security events &amp; alerts</h1><p class="muted">Events use hashed account identifiers. Alerts require human review and never auto-block accounts.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Security home</a></div>
+<div class="panel p-3 mb-4"><h2 class="h5">Configure alert rules</h2><p class="small muted">Rules are dairy-specific. Changes are audited; the app keeps alerts in-app only.</p>
+<form asp-action="SaveSecurityPolicy" method="post" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3"><label class="form-label">Rule</label><select class="form-select" name="RuleCode" required>
+        <option value="AUTH_LOGIN_FAILURE">Failed sign-ins</option><option value="AUTH_ACCOUNT_LOCKOUT">Account lockouts</option><option value="AUTHZ_REPEATED_DENIAL">Access denials</option><option value="SEC_PRIVILEGED_ROLE_CHANGE">Privileged role changes</option><option value="SEC_PERMISSION_CHANGE">Permission changes</option><option value="SEC_SENSITIVE_EXPORT">Sensitive exports</option><option value="FIN_PAYMENT_REVERSAL">Payment reversals</option><option value="WEBHOOK_SIGNATURE_FAILURE">Invalid payment webhooks</option><option value="BACKUP_JOB_FAILURE">Backup failures</option><option value="BACKUP_RESTORE_FAILURE">Restore test failures</option><option value="SEC_CONFIGURATION_CHANGE">Security configuration changes</option>
+    </select></div>
+    <div class="col-md-2"><label class="form-label">Alert after</label><input class="form-control" type="number" name="ThresholdCount" value="5" min="1" max="1000" required /></div>
+    <div class="col-md-2"><label class="form-label">Window · minutes</label><input class="form-control" type="number" name="WindowMinutes" value="15" min="1" max="10080" required /></div>
+    <div class="col-md-2"><label class="form-label">Deduplicate · minutes</label><input class="form-control" type="number" name="DeduplicationMinutes" value="30" min="1" max="10080" required /></div>
+    <div class="col-md-1"><label class="form-label">Severity</label><select class="form-select" name="Severity"><option value="2">Low</option><option value="3" selected>Medium</option><option value="4">High</option><option value="5">Critical</option></select></div>
+    <div class="col-md-1"><label class="form-check mt-4"><input class="form-check-input" type="checkbox" name="IsEnabled" value="true" checked /><span class="form-check-label">On</span></label><input type="hidden" name="IsEnabled" value="false" /></div>
+    <div class="col-md-2"><label class="form-label">Reason</label><input class="form-control" name="Reason" value="Adjust alert thresholds" minlength="5" maxlength="1000" required /></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Save</button></div>
+</form>
+@if(policies.Count > 0){<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Rule</th><th>Scope</th><th>State</th><th>Threshold</th><th>Window</th><th>Deduplicate</th><th>Severity</th><th>Updated</th></tr></thead><tbody>
+@foreach(var p in policies){<tr><td>@p.RuleCode</td><td>@(p.TenantId.HasValue ? "This dairy" : "System default")</td><td>@(p.IsEnabled ? "On" : "Off")</td><td>@p.ThresholdCount events</td><td>@p.WindowMinutes min</td><td>@p.DeduplicationMinutes min</td><td>@p.Severity</td><td>@p.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td></tr>}
+</tbody></table></div>}
+</div>
+<div class="panel p-3 mb-4"><h2 class="h5">Alerts</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Severity</th><th>Alert</th><th>Occurrences</th><th>State</th><th>Review</th></tr></thead><tbody>
+@foreach(var a in alerts){<tr><td>@a.Severity</td><td>@a.Summary<div class="small muted">@a.RuleCode · @a.LastSeenAtUtc.ToLocalTime().ToString("dd MMM HH:mm")</div></td><td>@a.EventCount</td><td>@a.State</td><td>@if(a.State is SecurityAlertState.Open or SecurityAlertState.Acknowledged){<form asp-action="ReviewAlert" method="post" class="d-flex gap-2"><input type="hidden" name="id" value="@a.Id" /><input class="form-control form-control-sm" name="reason" placeholder="Review reason" required minlength="3" maxlength="1000" /><button class="btn btn-sm btn-outline-primary" name="state" value="2">Acknowledge</button><button class="btn btn-sm btn-success" name="state" value="3">Resolve</button><button class="btn btn-sm btn-outline-secondary" name="state" value="4">Dismiss</button></form>}</td></tr>}
+@if(alerts.Count==0){<tr><td colspan="5" class="muted text-center py-3">No security alerts.</td></tr>}</tbody></table></div></div>
+<div class="panel p-3"><h2 class="h5">Recent security events</h2><div class="table-responsive"><table class="table"><thead><tr><th>Time</th><th>Event</th><th>Outcome</th><th>Severity</th><th>Actor</th><th>Tenant</th></tr></thead><tbody>
+@foreach(var e in Model){<tr><td>@e.OccurredAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</td><td>@e.EventCode</td><td>@e.Outcome</td><td>@e.Severity</td><td>@e.ActorUserId</td><td>@e.TenantId</td></tr>}
+@if(Model.Count==0){<tr><td colspan="6" class="muted text-center py-3">No events in this page.</td></tr>}</tbody></table></div></div>

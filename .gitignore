@@ -1,0 +1,52 @@
+# .NET build output
+**/bin/
+**/obj/
+**/*-bin/
+**/*-build/
+**/TestResults/
+TestResults/
+.vs/
+/.dotnet-cli/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Codex and local verification output
+/artifacts/
+/outputs/
+**/artifacts/
+**/outputs/
+/verify-*/
+**/verify-*/
+**/work/
+!/work/
+/work/*
+!/work/SeedDemoData/
+!/work/DairySchemaGenerator/
+!/work/InitialIdentityAndTenant.sql
+!/work/milk-module4-hardening.sql
+!/work/harden-migration-designer.cs
+
+# Local-only settings and credentials
+.env
+.env.*
+!.env.example
+secrets.json
+secrets.*.json
+**/appsettings.*.local.json
+
+# Local database files (the portable backup is explicitly included below)
+*.mdf
+*.ldf
+*.sqlite
+*.db
+*.db3
+*.bak
+*.bacpac
+!/database-backups/
+!/database-backups/DairyManagement.bak
+
+# IDE / OS noise
+.DS_Store
+Thumbs.db

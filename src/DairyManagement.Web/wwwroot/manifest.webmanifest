@@ -1,0 +1,14 @@
+{
+  "name": "DairyFlow Milk Collection",
+  "short_name": "DairyFlow",
+  "start_url": "/MilkCollections/Entry",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fa",
+  "theme_color": "#0f766e",
+  "description": "Record milk collections online or offline.",
+  "icons": [
+    { "src": "/pwa-icon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/pwa-icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable any" }
+  ]
+}

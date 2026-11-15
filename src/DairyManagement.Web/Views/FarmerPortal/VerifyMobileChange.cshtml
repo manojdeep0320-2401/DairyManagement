@@ -1,0 +1,4 @@
+@model FarmerPortalMobileChangeViewModel
+@{ ViewData["Title"] = "Verify mobile change"; }
+<div class="page-heading"><div><div class="eyebrow">MOBILE SECURITY</div><h1>Verify number</h1><p class="muted">Complete the code sent to your current or new mobile number. Once verified, each dairy Owner reviews the change.</p></div></div>
+<div class="card card-body"><form asp-action="VerifyMobileChange" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div><input asp-for="RequestId" type="hidden" /><input asp-for="ChallengeToken" type="hidden" /><input asp-for="NewMobileNumber" type="hidden" /><div class="mb-3"><label asp-for="Code" class="form-label">6-digit code</label><input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></div><button class="btn btn-primary">Verify code</button></form></div>

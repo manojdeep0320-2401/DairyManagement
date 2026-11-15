@@ -1,0 +1,45 @@
+@model DairyManagement.Core.Contracts.FarmerImportSummary
+@{
+    ViewData["Title"] = "Import farmers";
+}
+<div class="page-heading">
+    <div><div class="eyebrow">DAIRY DIRECTORY</div><h1>Import farmers</h1><p class="muted">Upload the completed farmer workbook. Codes are assigned by the system.</p></div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to farmers</a>
+</div>
+
+<div class="panel p-4 mb-4">
+    <p class="mb-3">Use the template headers as provided. Required fields are FullName, MobileNumber, Village, District, State, Pincode, and RegistrationDate. Each row is checked separately; valid rows are saved even when another row has an error.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="ImportTemplate" class="btn btn-outline-primary">Download Excel template</a>
+        <span class="small text-muted align-self-center">.xlsx only · maximum 10 MB · maximum 2,000 rows</span>
+    </div>
+    @if (ViewBag.Error is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+    <form asp-action="Import" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <label for="workbook" class="form-label">Farmer workbook</label>
+        <input id="workbook" name="workbook" type="file" accept=".xlsx" class="form-control mb-3" required />
+        <button class="btn btn-primary" type="submit">Import farmers</button>
+    </form>
+</div>
+
+@if (Model is not null)
+{
+    <section class="panel p-4">
+        <h2 class="h5">Import summary</h2>
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3"><strong>@Model.ImportedCount</strong><div class="small text-muted">Imported</div></div>
+            <div class="col-6 col-lg-3"><strong>@Model.DuplicateCount</strong><div class="small text-muted">Duplicates</div></div>
+            <div class="col-6 col-lg-3"><strong>@Model.FailedCount</strong><div class="small text-muted">Invalid rows</div></div>
+            <div class="col-6 col-lg-3"><strong>@Model.SkippedCount</strong><div class="small text-muted">Blank rows skipped</div></div>
+        </div>
+        @if (Model.Errors.Count > 0)
+        {
+            <h3 class="h6">Rows needing attention</h3>
+            @if (Model.HasMoreErrors) { <p class="small text-muted">Showing the first @Model.Errors.Count errors.</p> }
+            <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Excel row</th><th>Result</th></tr></thead><tbody>
+                @foreach (var item in Model.Errors) { <tr><td>@item.RowNumber</td><td>@item.Message</td></tr> }
+            </tbody></table></div>
+        }
+        else { <p class="text-success mb-0">All non-empty rows were imported.</p> }
+    </section>
+}

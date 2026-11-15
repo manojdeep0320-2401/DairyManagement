@@ -1,0 +1,14 @@
+@model WorkerCreateForm
+@{ ViewData["Title"] = "Add worker"; }
+<div class="page-heading"><div><div class="eyebrow">WORKER MASTER</div><h1>Add worker</h1><p class="muted">Use an existing collector link when this worker also collects milk.</p></div><a class="btn btn-outline-secondary" asp-action="Workers">Back</a></div>
+<form asp-action="CreateWorker" method="post" class="panel form-panel"><div asp-validation-summary="ModelOnly" class="text-danger small"></div><div class="row g-3">
+<div class="col-md-4"><label asp-for="WorkerCode" class="form-label">Worker code</label><input asp-for="WorkerCode" class="form-control" required maxlength="32" /></div>
+<div class="col-md-8"><label asp-for="FullName" class="form-label">Full name</label><input asp-for="FullName" class="form-control" required maxlength="160" /></div>
+<div class="col-md-4"><label asp-for="MobileNumber" class="form-label">Phone</label><input asp-for="MobileNumber" class="form-control" required maxlength="32" /></div>
+<div class="col-md-4"><label asp-for="Email" class="form-label">Email</label><input asp-for="Email" type="email" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="WorkerType" class="form-label">Worker type</label><select asp-for="WorkerType" asp-items="Html.GetEnumSelectList<WorkerType>()" class="form-select"></select></div>
+<div class="col-md-4"><label asp-for="ApplicationUserId" class="form-label">Existing login user ID (optional)</label><input asp-for="ApplicationUserId" class="form-control" /><div class="form-text">Must be an active login in this dairy.</div></div>
+<div class="col-md-4"><label asp-for="CollectorId" class="form-label">Existing collector ID (optional)</label><input asp-for="CollectorId" class="form-control" /><div class="form-text">Link a collector instead of creating another identity.</div></div>
+<div class="col-md-4"><label asp-for="PrimaryCentreId" class="form-label">Primary centre ID (optional)</label><input asp-for="PrimaryCentreId" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="JoiningDate" class="form-label">Joining date</label><input asp-for="JoiningDate" type="date" class="form-control" /></div>
+</div><div class="form-actions"><button class="btn btn-primary">Create worker</button><a class="btn btn-outline-secondary" asp-action="Workers">Cancel</a></div></form>

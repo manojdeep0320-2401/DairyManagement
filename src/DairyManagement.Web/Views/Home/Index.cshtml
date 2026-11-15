@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Workspace overview";
+    var canViewDairyDashboard = User.IsInRole("Owner") || User.IsInRole("Manager") || User.IsInRole("Collector");
+    var isPlatformAdmin = User.IsInRole("SuperAdmin");
+}
+<section class="welcome-banner welcome-banner-premium">
+    <div class="welcome-copy">
+        <div class="eyebrow">DAIRYFLOW WORKSPACE</div>
+        <h1>Welcome, @User.Identity?.Name</h1>
+        @if (canViewDairyDashboard)
+        {
+            <p>Review today's collection, milk quality and team activity from your dairy dashboard.</p>
+            <a asp-controller="Analytics" asp-action="Index" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span class="ms-1">Open dairy dashboard</span></a>
+        }
+        else if (isPlatformAdmin)
+        {
+            <p>Manage dairy workspaces, subscriptions and platform operations.</p>
+            <a asp-controller="PlatformSaas" asp-action="Index" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg><span class="ms-1">Open platform overview</span></a>
+        }
+        else
+        {
+            <p>Manage your account details and keep your workspace access secure.</p>
+            <a asp-controller="Account" asp-action="Profile" class="btn btn-primary">View profile</a>
+        }
+    </div>
+    <div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="welcome-letter">D</div></div>
+</section>
+
+<div class="section-title">
+    <div><h2>Your workspace</h2><p class="muted">Shortcuts for your account and workspace.</p></div>
+</div>
+<div class="dashboard-grid">
+    @if (canViewDairyDashboard)
+    {
+        <a class="feature-card" asp-controller="Analytics" asp-action="Index"><span class="feature-icon green"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg></span><h3>Dairy dashboard</h3><p>Review recorded milk collection, quality, routes and exceptions.</p><span class="card-arrow">Open dashboard <span aria-hidden="true">→</span></span></a>
+    }
+    <a class="feature-card" asp-controller="Account" asp-action="Profile"><span class="feature-icon blue"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg></span><h3>My profile</h3><p>Review your contact information, account role and sign-in details.</p><span class="card-arrow">Open profile <span aria-hidden="true">→</span></span></a>
+    @if (User.IsInRole("Owner") || isPlatformAdmin)
+    {
+        <a class="feature-card" asp-controller="Users" asp-action="Index"><span class="feature-icon green"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span><h3>Team members</h3><p>Add users, update access roles and manage account status.</p><span class="card-arrow">Manage team <span aria-hidden="true">→</span></span></a>
+    }
+    <a class="feature-card" asp-controller="Account" asp-action="ChangePassword"><span class="feature-icon amber"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span><h3>Account security</h3><p>Change your password and review your sign-in security.</p><span class="card-arrow">Update password <span aria-hidden="true">→</span></span></a>
+    @if (User.IsInRole("Owner") || User.IsInRole("Manager"))
+    {
+        <a class="feature-card" asp-controller="Farmers" asp-action="Dashboard"><span class="feature-icon green"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span><h3>Farmer management</h3><p>Review registrations and manage farmer profiles in this dairy.</p><span class="card-arrow">Open farmers <span aria-hidden="true">→</span></span></a>
+    }
+</div>

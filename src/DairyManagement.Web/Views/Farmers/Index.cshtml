@@ -1,0 +1,24 @@
+@model DairyManagement.Core.Contracts.FarmerPage
+@{ ViewData["Title"] = "Farmers"; var search = ViewBag.Search as string; var village = ViewBag.Village as string; bool? isActive = ViewBag.IsActive as bool?; var sortBy = ViewBag.SortBy as string ?? "name"; bool descending = ViewBag.Descending == true; }
+<div class="page-heading"><div><div class="eyebrow">DAIRY DIRECTORY</div><h1>Farmers</h1><p class="muted">Register and manage farmers in your dairy workspace.</p></div><div class="d-flex flex-wrap gap-2"><a asp-action="Import" class="btn btn-outline-secondary">Import Excel</a><a asp-action="ExportExcel" asp-route-search="@search" asp-route-village="@village" asp-route-isActive="@isActive" class="btn btn-outline-success">Export Excel</a><a asp-action="Create" class="btn btn-primary">＋ Register farmer</a></div></div>
+<div class="panel table-panel">
+    <form method="get" asp-action="Index" class="filter-row flex-wrap">
+        <div class="search-box flex-grow-1"><span>⌕</span><input name="search" value="@search" class="form-control" placeholder="Search name, farmer code or mobile" /></div>
+        <input name="village" value="@village" class="form-control" placeholder="Village" />
+        <select name="isActive" class="form-select"><option value="">All statuses</option><option value="true" selected="@(isActive == true)">Active</option><option value="false" selected="@(isActive == false)">Inactive</option></select>
+        <select name="sortBy" class="form-select"><option value="name" selected="@(sortBy == "name")">Name</option><option value="code" selected="@(sortBy == "code")">Farmer code</option><option value="mobile" selected="@(sortBy == "mobile")">Mobile</option><option value="village" selected="@(sortBy == "village")">Village</option><option value="registrationDate" selected="@(sortBy == "registrationDate")">Registration date</option><option value="status" selected="@(sortBy == "status")">Status</option></select>
+        <select name="descending" class="form-select"><option value="false" selected="@(!descending)">Ascending</option><option value="true" selected="@descending">Descending</option></select>
+        <button class="btn btn-outline-secondary">Apply</button>
+    </form>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>FARMER CODE</th><th>FARMER</th><th>MOBILE</th><th>VILLAGE</th><th>REGISTERED</th><th>STATUS</th><th></th></tr></thead><tbody>
+    @foreach (var farmer in Model.Items)
+    {
+        <tr><td><span class="text-monospace">@farmer.FarmerCode</span></td><td><strong>@farmer.FullName</strong></td><td>@farmer.MobileNumber</td><td>@farmer.Village</td><td>@farmer.RegistrationDate.ToString("dd MMM yyyy")</td><td><span class="status-pill @(farmer.IsActive ? "status-active" : "status-inactive")"><i></i>@(farmer.IsActive ? "Active" : "Inactive")</span></td><td class="text-end"><a asp-action="Details" asp-route-id="@farmer.Id" class="table-link">View</a><a asp-action="Edit" asp-route-id="@farmer.Id" class="table-link ms-3">Edit</a></td></tr>
+    }
+    @if (Model.Items.Count == 0) { <tr><td colspan="7"><div class="empty-table">No farmers match these filters. Register a farmer to get started.</div></td></tr> }
+    </tbody></table></div>
+    <div class="table-footer"><span>Showing @Model.Items.Count of @Model.TotalCount farmers</span><div class="d-flex gap-2">
+        @if (Model.Page > 1) { <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@search" asp-route-village="@village" asp-route-isActive="@isActive" asp-route-sortBy="@sortBy" asp-route-descending="@descending">Previous</a> }
+        @if (Model.Page * Model.PageSize < Model.TotalCount) { <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@search" asp-route-village="@village" asp-route-isActive="@isActive" asp-route-sortBy="@sortBy" asp-route-descending="@descending">Next</a> }
+    </div></div>
+</div>

@@ -1,0 +1,47 @@
+@model WorkerPayrollDetails
+@using System.Globalization
+@{
+    ViewData["Title"] = "Payroll details";
+    var canManage = User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager);
+    var workers = Model.Lines.ToDictionary(x => x.WorkerId);
+    var payments = Model.Payments ?? [];
+    var adjustments = Model.Adjustments ?? [];
+    var paidByWorker = payments.Where(x => x.Status == WorkerPaymentStatus.Posted)
+        .GroupBy(x => x.WorkerId).ToDictionary(x => x.Key, x => x.Sum(p => p.Amount));
+}
+<div class="page-heading"><div><div class="eyebrow">PAYROLL DETAILS</div><h1>@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Model.Month) @Model.Year</h1><p class="muted">@Model.PeriodStart – @Model.PeriodEnd · @Model.Status</p></div><a class="btn btn-outline-secondary" asp-action="Payroll">All payroll</a></div>
+<div class="dashboard-grid mb-4"><div class="panel p-3">Gross<strong class="d-block">₹@Model.TotalGross.ToString("N2")</strong></div><div class="panel p-3">Deductions<strong class="d-block">₹@Model.TotalDeductions.ToString("N2")</strong></div><div class="panel p-3">Net<strong class="d-block">₹@Model.TotalNet.ToString("N2")</strong></div><div class="panel p-3">Paid<strong class="d-block">₹@Model.TotalPaid.ToString("N2")</strong></div></div>
+@if (canManage && Model.Status == WorkerPayrollStatus.Draft) {
+    <form asp-action="ApprovePayroll" method="post" class="panel p-3 mb-4"><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="ExpectedRowVersion" value="@Model.RowVersion"/><div class="row g-2"><div class="col-md-9"><label class="form-label">Approval reason</label><input class="form-control" name="Reason" required minlength="3" maxlength="500"/></div><div class="col-md-3 d-flex align-items-end"><button class="btn btn-success w-100">Approve &amp; lock period</button></div></div></form>
+}
+<div class="section-title"><h2>Payroll lines</h2></div>
+<div class="panel table-panel mb-4"><div class="table-responsive"><table class="table"><thead><tr><th>Worker</th><th>Compensation</th><th>Scheduled / payable</th><th>Leave</th><th>Overtime</th><th>Incentives</th><th>Gross / deductions / net</th><th>Payslip</th></tr></thead><tbody>
+@foreach (var line in Model.Lines) { <tr><td>@line.WorkerCode · @line.WorkerName</td><td>@line.CompensationType<br/>₹@line.BaseRate.ToString("N2")</td><td>@line.ScheduledDays / @line.PayableDays days</td><td>Paid @line.PaidLeaveDays · unpaid @line.UnpaidLeaveDays</td><td>@line.ApprovedOvertimeMinutes min<br/>₹@line.OvertimeAmount.ToString("N2")</td><td>₹@line.IncentiveAmount.ToString("N2")</td><td>₹@line.GrossAmount.ToString("N2") / ₹@line.Deductions.ToString("N2") / ₹@line.NetAmount.ToString("N2")</td><td><a asp-action="Payslip" asp-route-payrollPeriodId="@Model.Id" asp-route-workerId="@line.WorkerId">PDF</a></td></tr> }
+@if (Model.Lines.Count == 0) { <tr><td colspan="8" class="empty-table">No payroll lines in this period.</td></tr> }
+</tbody></table></div></div>
+
+<div class="section-title"><h2>Payroll adjustments</h2></div>
+<div class="panel table-panel mb-4"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Worker</th><th>Type / amount</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody>
+@foreach (var adjustment in adjustments) {
+    <tr><td>@(workers.TryGetValue(adjustment.WorkerId, out var worker) ? $"{worker.WorkerCode} · {worker.WorkerName}" : adjustment.WorkerId.ToString())</td><td>@adjustment.Kind · ₹@adjustment.AmountDelta.ToString("N2")</td><td>@adjustment.Reason</td><td>@adjustment.Status</td><td>
+    @if (canManage && adjustment.Status == WorkerPayrollAdjustmentStatus.PendingApproval) { <form asp-action="ReviewPayrollAdjustment" method="post" class="d-flex flex-wrap gap-1"><input type="hidden" name="Id" value="@adjustment.Id"/><input type="hidden" name="ExpectedRowVersion" value="@adjustment.RowVersion"/><input class="form-control form-control-sm" name="Reason" placeholder="Decision reason" required/><button class="btn btn-sm btn-success" name="Approve" value="true">Approve</button><button class="btn btn-sm btn-outline-danger" name="Approve" value="false">Reject</button></form> }
+    </td></tr>
+}
+@if (adjustments.Count == 0) { <tr><td colspan="5" class="empty-table">No payroll adjustments.</td></tr> }
+</tbody></table></div></div>
+@if (canManage && Model.Status == WorkerPayrollStatus.Draft) {
+    <form asp-action="CreatePayrollAdjustment" method="post" class="panel form-panel mb-4"><h3>Request payroll adjustment</h3><input type="hidden" name="Id" value="@Model.Id"/><div class="row g-3"><div class="col-md-4"><label class="form-label">Worker</label><select class="form-select" name="WorkerId" required><option value="">Choose worker</option>@foreach (var line in Model.Lines) { <option value="@line.WorkerId">@line.WorkerCode · @line.WorkerName</option> }</select></div><div class="col-md-3"><label class="form-label">Type</label><select class="form-select" name="Kind"><option value="@((int)WorkerPayrollAdjustmentKind.Allowance)">Allowance</option><option value="@((int)WorkerPayrollAdjustmentKind.Deduction)">Deduction</option></select></div><div class="col-md-2"><label class="form-label">Amount</label><input class="form-control" name="Amount" type="number" min="0.01" step="0.01" required/></div><div class="col-md-3"><label class="form-label">Reason</label><input class="form-control" name="Reason" minlength="3" maxlength="500" required/></div></div><div class="form-actions"><button class="btn btn-outline-primary">Submit for approval</button></div></form>
+}
+
+<div class="section-title"><h2>Payment history</h2></div>
+<div class="panel table-panel mb-4"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Worker</th><th>Date / method</th><th>Reference</th><th>Amount</th><th>Status / reversal</th><th>Action</th></tr></thead><tbody>
+@foreach (var payment in payments) {
+    <tr><td>@(workers.TryGetValue(payment.WorkerId, out var worker) ? $"{worker.WorkerCode} · {worker.WorkerName}" : payment.WorkerId.ToString())</td><td>@payment.PaymentDate · @payment.Method</td><td>@(payment.PaymentReference ?? "—")</td><td>₹@payment.Amount.ToString("N2")</td><td>@payment.Status@if (!string.IsNullOrWhiteSpace(payment.ReversalReason)) { <div class="small text-muted">@payment.ReversalReason</div> }</td><td>
+    @if (canManage && payment.Status == WorkerPaymentStatus.Posted) { <form asp-action="ReversePayment" method="post" class="d-flex gap-1"><input type="hidden" name="Id" value="@payment.Id"/><input type="hidden" name="PayrollPeriodId" value="@Model.Id"/><input class="form-control form-control-sm" name="Reason" placeholder="Reversal reason" required minlength="3" maxlength="500"/><button class="btn btn-sm btn-outline-danger">Reverse</button></form> }
+    </td></tr>
+}
+@if (payments.Count == 0) { <tr><td colspan="6" class="empty-table">No worker payments have been recorded.</td></tr> }
+</tbody></table></div></div>
+@if (canManage && Model.Status is WorkerPayrollStatus.Approved or WorkerPayrollStatus.PartiallyPaid) {
+    <form asp-action="RecordPayment" method="post" class="panel form-panel"><h3>Record manual payment</h3><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid()"/><div class="row g-3"><div class="col-md-4"><label class="form-label">Worker</label><select class="form-select" name="WorkerId" required><option value="">Choose worker</option>@foreach (var line in Model.Lines) { var paid = paidByWorker.GetValueOrDefault(line.WorkerId); var outstanding = Math.Max(0m, line.NetAmount - paid); if (outstanding > 0) { <option value="@line.WorkerId" data-outstanding="@outstanding.ToString(CultureInfo.InvariantCulture)">@line.WorkerCode · @line.WorkerName (₹@outstanding.ToString("N2") outstanding)</option> } }</select></div><div class="col-md-2"><label class="form-label">Amount</label><input class="form-control" name="Amount" type="number" min="0.01" step="0.01" required/></div><div class="col-md-2"><label class="form-label">Method</label><select class="form-select" name="Method">@foreach (var method in Enum.GetValues<WorkerPaymentMethod>()) { <option value="@((int)method)">@method</option> }</select></div><div class="col-md-2"><label class="form-label">Payment date</label><input class="form-control" name="PaymentDate" type="date" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required/></div><div class="col-md-2"><label class="form-label">Reference</label><input class="form-control" name="PaymentReference" maxlength="120"/></div></div><div class="form-actions"><button class="btn btn-primary">Record payment</button></div></form>
+}

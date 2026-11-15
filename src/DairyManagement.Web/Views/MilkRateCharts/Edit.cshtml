@@ -1,0 +1,44 @@
+@model DairyManagement.Web.ViewModels.MilkRateChartEditViewModel
+@using DairyManagement.Core.Entities
+@{
+    var editing = Model.Id.HasValue;
+    ViewData["Title"] = editing ? "Edit draft rate chart" : "Create rate chart";
+}
+<div class="mb-4"><a asp-action="Index" class="text-decoration-none">← Rate charts</a><h1 class="h3 mt-2">@(editing ? "Edit draft" : "New rate chart")</h1><p class="text-muted">Effective time dairy ke local time zone (@Model.TimeZoneName) mein enter karein. Server ise UTC mein save karega.</p></div>
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="card border-0 shadow-sm" id="rate-chart-form">
+    <div class="card-body p-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input asp-for="Id" type="hidden" /><input asp-for="ExpectedRowVersion" type="hidden" /><input asp-for="TimeZoneName" type="hidden" />
+        <div class="row g-3">
+            <div class="col-md-3"><label asp-for="ChartCode" class="form-label">Chart code</label><input asp-for="ChartCode" class="form-control" maxlength="40" /><span asp-validation-for="ChartCode" class="text-danger"></span></div>
+            <div class="col-md-5"><label asp-for="ChartName" class="form-label">Chart name</label><input asp-for="ChartName" class="form-control" maxlength="120" /><span asp-validation-for="ChartName" class="text-danger"></span></div>
+            <div class="col-md-2"><label asp-for="MilkType" class="form-label">Milk type</label><select asp-for="MilkType" asp-items="Html.GetEnumSelectList<MilkType>()" class="form-select"><option value="">Choose</option></select></div>
+            <div class="col-md-2"><label asp-for="PricingMethod" class="form-label">Method</label><select asp-for="PricingMethod" asp-items="Html.GetEnumSelectList<MilkPricingMethod>()" class="form-select"><option value="">Choose</option></select></div>
+            <div class="col-md-3"><label asp-for="EffectiveFromLocal" class="form-label">Effective from</label><input name="EffectiveFromLocal" value="@Model.EffectiveFromLocal.ToString("yyyy-MM-ddTHH:mm")" type="datetime-local" class="form-control" required /></div>
+            <div class="col-md-3"><label asp-for="EffectiveToLocal" class="form-label">Effective to (optional)</label><input name="EffectiveToLocal" value="@(Model.EffectiveToLocal?.ToString("yyyy-MM-ddTHH:mm"))" type="datetime-local" class="form-control" /><div class="form-text">End time is exclusive.</div></div>
+        </div>
+        <hr class="my-4" /><div class="d-flex justify-content-between align-items-center mb-2"><div><h2 class="h5 mb-1">Rate rows</h2><div class="small text-muted">Rates are in rupees per litre. Enter values to two decimals.</div></div><button type="button" class="btn btn-sm btn-outline-primary" id="add-rate-row">Add row</button></div>
+        <div class="table-responsive"><table class="table table-sm align-middle" id="rate-rows"><thead><tr><th class="fat-key">Fat</th><th class="fat-from">Fat from</th><th class="fat-to">Fat to</th><th class="snf-from">SNF from</th><th class="snf-to">SNF to</th><th>Rate / litre</th><th></th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Details.Count; i++)
+            {
+                var row = Model.Details[i];
+                <tr class="rate-row">
+                    <td class="fat-key"><input name="Details[@i].FatValue" value="@row.FatValue" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm" /></td>
+                    <td class="fat-from"><input name="Details[@i].FatFrom" value="@row.FatFrom" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm" /></td>
+                    <td class="fat-to"><div class="input-group input-group-sm"><input name="Details[@i].FatTo" value="@row.FatTo" type="number" step="0.01" min="0" max="100" class="form-control" /><span class="input-group-text"><input name="Details[@i].FatUpperInclusive" value="true" type="checkbox" checked="@row.FatUpperInclusive" title="Include this upper endpoint" /></span></div></td>
+                    <td class="snf-from"><input name="Details[@i].SNFFrom" value="@row.SNFFrom" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm" /></td>
+                    <td class="snf-to"><div class="input-group input-group-sm"><input name="Details[@i].SNFTo" value="@row.SNFTo" type="number" step="0.01" min="0" max="100" class="form-control" /><span class="input-group-text"><input name="Details[@i].SNFUpperInclusive" value="true" type="checkbox" checked="@row.SNFUpperInclusive" title="Include this upper endpoint" /></span></div></td>
+                    <td><input name="Details[@i].RatePerLitre" value="@row.RatePerLitre.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0.01" class="form-control form-control-sm" required /></td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger remove-rate-row" title="Remove row">×</button></td>
+                </tr>
+            }
+            </tbody></table></div>
+        <div class="alert alert-light small mb-0">Fat match exact value se hoga. Matrix ranges lower-inclusive aur upper-exclusive hain; sirf aakhri Fat/SNF band ka upper endpoint include hoga.</div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-end gap-2"><a asp-action="Index" class="btn btn-light">Cancel</a><button class="btn btn-primary">Save draft</button></div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/milk-rate-chart-editor.js" asp-append-version="true"></script>
+}

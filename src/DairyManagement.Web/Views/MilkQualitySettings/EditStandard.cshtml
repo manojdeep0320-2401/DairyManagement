@@ -1,0 +1,27 @@
+@model DairyManagement.Web.ViewModels.MilkQualityStandardEditViewModel
+@using DairyManagement.Core.Entities
+@{ ViewData["Title"] = Model.Id.HasValue ? "Edit quality standard" : "Create quality standard"; var action = Model.Id.HasValue ? "EditStandard" : "CreateStandard"; }
+<div class="mb-4"><a asp-action="Standards" class="small">← Quality standards</a><div class="eyebrow mt-2">Draft standard</div><h1 class="h3">@(Model.Id.HasValue ? "Edit standard draft" : "Create standard draft")</h1><p class="text-muted">Sirf apne dairy ke measured limits enter karein. Empty limits ka matlab hai ki us measurement par yeh standard rule nahi lagata.</p></div>
+<form asp-action="@action" method="post" class="card border-0 shadow-sm"><div class="card-body p-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><input asp-for="Id" type="hidden"/><input asp-for="ExpectedRowVersion" type="hidden"/>
+    <div class="row g-3">
+        <div class="col-md-4"><label asp-for="MilkType" class="form-label">Milk type</label><select asp-for="MilkType" asp-items="Html.GetEnumSelectList<MilkType>()" class="form-select"><option value="">Select type</option></select><span asp-validation-for="MilkType" class="text-danger"></span></div>
+        <div class="col-md-4"><label asp-for="EffectiveFrom" class="form-label">Effective from</label><input asp-for="EffectiveFrom" type="date" class="form-control" required/><span asp-validation-for="EffectiveFrom" class="text-danger"></span></div>
+        <div class="col-md-4"><label asp-for="EffectiveTo" class="form-label">Effective to (exclusive, optional)</label><input asp-for="EffectiveTo" type="date" class="form-control"/><span asp-validation-for="EffectiveTo" class="text-danger"></span></div>
+        <div class="col-md-3"><label asp-for="MinimumFatPercentage" class="form-label">Minimum Fat %</label><input asp-for="MinimumFatPercentage" class="form-control" type="number" step="0.01"/></div>
+        <div class="col-md-3"><label asp-for="MaximumFatPercentage" class="form-label">Maximum Fat %</label><input asp-for="MaximumFatPercentage" class="form-control" type="number" step="0.01"/></div>
+        <div class="col-md-3"><label asp-for="MinimumSNFPercentage" class="form-label">Minimum SNF %</label><input asp-for="MinimumSNFPercentage" class="form-control" type="number" step="0.01"/></div>
+        <div class="col-md-3"><label asp-for="MaximumSNFPercentage" class="form-label">Maximum SNF %</label><input asp-for="MaximumSNFPercentage" class="form-control" type="number" step="0.01"/></div>
+        <div class="col-md-3"><label asp-for="MinimumTemperatureCelsius" class="form-label">Minimum temperature °C</label><input asp-for="MinimumTemperatureCelsius" class="form-control" type="number" step="0.001"/></div>
+        <div class="col-md-3"><label asp-for="MaximumTemperatureCelsius" class="form-label">Maximum temperature °C</label><input asp-for="MaximumTemperatureCelsius" class="form-control" type="number" step="0.001"/></div>
+        <div class="col-md-3"><label asp-for="MinimumDensity" class="form-label">Minimum density</label><input asp-for="MinimumDensity" class="form-control" type="number" step="0.000001"/></div>
+        <div class="col-md-3"><label asp-for="MaximumDensity" class="form-label">Maximum density</label><input asp-for="MaximumDensity" class="form-control" type="number" step="0.000001"/></div>
+        <div class="col-md-4"><label asp-for="DensityUnit" class="form-label">Density unit</label><input asp-for="DensityUnit" class="form-control" placeholder="Enter the unit used by your dairy"/></div>
+        <div class="col-md-4"><label asp-for="MinimumAcidity" class="form-label">Minimum acidity</label><input asp-for="MinimumAcidity" class="form-control" type="number" step="0.000001"/></div>
+        <div class="col-md-4"><label asp-for="MaximumAcidity" class="form-label">Maximum acidity</label><input asp-for="MaximumAcidity" class="form-control" type="number" step="0.000001"/></div>
+        <div class="col-md-4"><label asp-for="AcidityUnit" class="form-label">Acidity unit</label><input asp-for="AcidityUnit" class="form-control" placeholder="Enter the unit used by your dairy"/></div>
+        <div class="col-md-8"><label asp-for="AcidityMethod" class="form-label">Acidity test method</label><input asp-for="AcidityMethod" class="form-control"/></div>
+        <div class="col-12"><label asp-for="Notes" class="form-label">Notes</label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+    </div>
+</div><div class="card-footer bg-white d-flex justify-content-end gap-2"><a asp-action="Standards" class="btn btn-light">Cancel</a><button class="btn btn-primary">Save draft</button></div></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

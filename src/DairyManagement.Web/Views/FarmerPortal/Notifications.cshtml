@@ -1,0 +1,4 @@
+@model FarmerPortalPage<FarmerPortalNotificationItem>
+@{ ViewData["Title"] = "Notifications"; }
+<div class="page-heading"><div><div class="eyebrow">UPDATES</div><h1>Notifications</h1><p class="muted">In-app notices do not include sensitive payment or identity details.</p></div></div>
+<div class="list-group mb-4">@foreach (var x in Model.Items) { <div class="list-group-item d-flex justify-content-between gap-3"><div><strong>@x.Title</strong><p class="mb-1">@x.Message</p><small class="muted">@x.CreatedAtUtc.ToLocalTime().ToString("g") · @x.Type</small></div>@if (x.ReadAtUtc is null) { <form asp-action="MarkNotificationRead" method="post"><input type="hidden" name="id" value="@x.Id" /><button class="btn btn-sm btn-outline-primary">Mark read</button></form> }</div> }</div>

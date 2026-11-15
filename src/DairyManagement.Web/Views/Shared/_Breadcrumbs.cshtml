@@ -1,0 +1,17 @@
+@using DairyManagement.Core.Security
+@using DairyManagement.Web.ViewComponents
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<DairyManagement.Web.FarmerPortalResource> Localizer
+@{
+    var featureAccess = Context.Items[TenantWorkspaceViewComponent.FeatureAccessItemKey] as TenantNavigationFeatureAccess;
+    var farmerPortal = User.IsInRole(DairyRoles.FarmerPortal) && (featureAccess?.Allows("FARMER_PORTAL") ?? false);
+    var homeController = farmerPortal ? "FarmerPortal" : "Home";
+    var homeAction = farmerPortal ? "Dashboard" : "Index";
+    var homeLabel = farmerPortal ? Localizer["Portal"].Value : "Workspace";
+    var title = ViewData["Title"] as string ?? "Overview";
+}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="@Url.Action(homeAction, homeController)">@homeLabel</a>
+    <span aria-hidden="true">/</span>
+    <span class="current" aria-current="page">@title</span>
+</nav>

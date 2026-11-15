@@ -1,0 +1,2 @@
+/* Components read from the design tokens. Future themes can override tokens here. */
+:root { --theme-name: "light"; }

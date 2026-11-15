@@ -1,0 +1,5 @@
+@model DairyManagement.Web.ViewModels.FarmerFormViewModel
+@{ ViewData["Title"] = "Edit farmer"; }
+<div class="page-heading"><div><div class="eyebrow">FARMERS</div><h1>Edit farmer</h1><p class="muted">Update the farmer’s profile information.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Back to farmers</a></div>
+<div class="panel form-panel"><form asp-action="Edit" method="post"><partial name="_FarmerFormFields" model="Model" /><div class="form-actions"><button class="btn btn-primary">Save changes</button><a asp-action="Index" class="btn btn-light">Cancel</a></div></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

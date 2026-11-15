@@ -1,0 +1,30 @@
+@model DairyManagement.Web.ViewModels.ChillingCentreIndexViewModel
+@using DairyManagement.Core.Security
+@{
+    ViewData["Title"] = "Chilling centres";
+}
+<div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div><div class="eyebrow">MILK STORAGE</div><h1 class="page-title mb-1">Chilling centres</h1><p class="text-muted mb-0">Manage centres, assigned staff, and storage tanks.</p></div>
+    @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+    { <a class="btn btn-success" asp-action="Create">+ Add centre</a> }
+</div>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-7"><label class="form-label" for="search">Search centres</label><input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Code, name, village or district" /></div>
+        <div class="col-md-3"><label class="form-label" for="isActive">Status</label><select id="isActive" name="isActive" class="form-select"><option value="">All centres</option><option value="true" selected="@(Model.IsActive == true)">Active</option><option value="false" selected="@(Model.IsActive == false)">Inactive</option></select></div>
+        <div class="col-md-2 d-flex gap-2"><button class="btn btn-outline-primary flex-grow-1">Search</button><a class="btn btn-outline-secondary" asp-action="Index">Clear</a></div>
+    </div>
+</form>
+<div class="card overflow-hidden">
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Centre</th><th>Location</th><th>Manager</th><th>Active tanks</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Page.Items)
+        {
+            <tr><td><a asp-action="Details" asp-route-id="@item.Id" class="fw-semibold">@item.CentreName</a><div class="small text-muted">@item.CentreCode</div></td><td>@(item.District ?? "—"), @(item.State ?? "—")</td><td>@(item.ManagerName ?? "Unassigned")</td><td>@item.ActiveTankCount</td><td><span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.IsActive ? "Active" : "Inactive")</span></td><td><a asp-action="Details" asp-route-id="@item.Id">Open</a></td></tr>
+        }
+        @if (Model.Page.Items.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-5">No centres match these filters.</td></tr> }
+        </tbody>
+    </table></div>
+    <div class="card-footer small text-muted">Showing @Model.Page.Items.Count of @Model.Page.TotalCount centre(s).</div>
+</div>

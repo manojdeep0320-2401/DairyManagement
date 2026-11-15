@@ -1,0 +1,24 @@
+@model DairyManagement.Web.ViewModels.CheckoutPageViewModel
+@{ ViewData["Title"] = "Secure checkout"; }
+<div class="container py-5" style="max-width:680px"><h1 class="h3">Secure subscription checkout</h1><div class="card card-body"><p>Invoice @Model.Checkout.InvoiceId · @Model.Checkout.CurrencyCode @((Model.Checkout.AmountMinor / 100m).ToString("N2"))</p><p class="text-muted">Payment is activated only after server verification. Card details are entered on the gateway checkout page.</p><button id="pay" class="btn btn-success">Continue to payment</button><div id="result" class="mt-3" role="status"></div>@Html.AntiForgeryToken()</div></div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(() => {
+ const checkout = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Checkout));
+ const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+ document.getElementById('pay').addEventListener('click', () => {
+   const options = { key: checkout.publicKeyId, amount: checkout.amountMinor, currency: checkout.currencyCode,
+     name: checkout.dairyName, description: checkout.checkoutDescription, order_id: checkout.gatewayOrderId,
+     prefill: { email: checkout.ownerEmail }, theme: { color: '#12805c' },
+     handler: async response => {
+       const result = document.getElementById('result'); result.textContent = 'Verifying payment with gateway…';
+       const verified = await fetch('@Url.Action("ReconcileCheckout", "Saas")', { method: 'POST', credentials: 'same-origin',
+         headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+         body: JSON.stringify({ gatewayOrderId: response.razorpay_order_id, gatewayPaymentId: response.razorpay_payment_id, gatewaySignature: response.razorpay_signature }) });
+       if (verified.ok) { const outcome = await verified.json(); result.textContent = outcome.message; if (outcome.verified) setTimeout(() => location.href = '@Url.Action("Billing", "Saas")', 1400); }
+       else result.textContent = 'We could not verify the payment yet. Refresh billing shortly; the signed webhook may still confirm it.';
+     } };
+   new Razorpay(options).open();
+ });
+})();
+</script>

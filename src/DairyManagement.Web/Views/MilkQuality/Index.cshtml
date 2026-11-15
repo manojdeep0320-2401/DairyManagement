@@ -1,0 +1,42 @@
+@model DairyManagement.Web.ViewModels.MilkQualityQueueViewModel
+@{
+    ViewData["Title"] = "Milk quality";
+}
+<div class="page-header">
+    <div><div class="eyebrow">QUALITY CONTROL</div><h1>Milk quality queue</h1><p class="text-secondary">Samples, test attempts and collection decisions are kept separate from the original milk entry.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Alerts">Quality alerts</a>
+</div>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label">From</label><input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">To</label><input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-3 form-check ms-2"><input class="form-check-input" type="checkbox" name="unresolvedOnly" value="true" checked="@Model.UnresolvedOnly" id="unresolvedOnly" /><label class="form-check-label" for="unresolvedOnly">Unresolved only</label></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+    </div>
+</form>
+<div class="card table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Date</th><th>Farmer</th><th>Milk</th><th>Original litres</th><th>Testing required</th><th>Quality decision</th><th>Pricing</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-secondary py-4">No collections match these filters.</td></tr>
+        }
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.CollectionDate.ToString("dd MMM yyyy")</td>
+                <td><strong>@item.FarmerName</strong><small class="d-block text-secondary">@item.FarmerCode</small></td>
+                <td>@item.MilkType</td><td>@item.OriginalQuantityLitres.ToString("0.000") L</td>
+                <td>@(item.QualityTestingRequired ? "Required" : "Optional")</td>
+                <td>
+                    @if (item.CurrentDecision is null) { <span class="badge text-bg-secondary">No decision</span> }
+                    else { <span class="badge text-bg-@(item.CurrentDecision.HeldQuantityLitres > 0 ? "warning" : item.CurrentDecision.Status == DairyManagement.Core.Entities.MilkQualityDecisionStatus.Rejected ? "danger" : "success")">@item.CurrentDecision.Status</span><small class="d-block">A @item.CurrentDecision.AcceptedQuantityLitres.ToString("0.000") · R @item.CurrentDecision.RejectedQuantityLitres.ToString("0.000") · H @item.CurrentDecision.HeldQuantityLitres.ToString("0.000") L</small> }
+                </td>
+                <td>@(item.PricingStatus == DairyManagement.Core.Entities.MilkPricingStatus.Priced ? item.PayableAmount?.ToString("C") ?? "Priced" : "Pending")</td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.CollectionId">Review</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

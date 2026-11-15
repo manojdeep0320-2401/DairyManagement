@@ -1,0 +1,17 @@
+@model FarmerPortalLoginViewModel
+@{ ViewData["Title"] = "Farmer portal sign in"; }
+<div class="auth-card">
+    <a class="brand auth-brand" asp-controller="FarmerPortal" asp-action="Login"><span class="brand-mark">D</span><span>DairyFlow<small>FARMER PORTAL</small></span></a>
+    <div class="eyebrow">FARMER SELF-SERVICE</div>
+    <h1>Sign in with your mobile</h1>
+    <p class="muted">We will send a one-time code to a verified mobile number. To link your dairy record, open the invitation sent by your dairy.</p>
+    <form asp-action="RequestOtp" method="post" class="mt-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="mb-3"><label asp-for="MobileNumber" class="form-label">Mobile number</label><input asp-for="MobileNumber" class="form-control form-control-lg" autocomplete="tel" placeholder="10-digit mobile number" /><span asp-validation-for="MobileNumber" class="text-danger small"></span></div>
+        <input asp-for="InvitationToken" type="hidden" />
+        @if (!string.IsNullOrWhiteSpace(Model.InvitationToken)) { <div class="alert alert-success small">Dairy invitation detected. The code will be sent to the number registered with that dairy.</div> }
+        <button class="btn btn-primary btn-lg w-100">Send verification code</button>
+    </form>
+    <div class="auth-foot">Your dairy account can only be linked through an invitation and mobile verification.</div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

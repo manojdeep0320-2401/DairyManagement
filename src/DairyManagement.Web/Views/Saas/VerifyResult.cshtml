@@ -1,0 +1,2 @@
+@{ ViewData["Title"] = "Contact verification"; var verified = (bool)(ViewBag.Verified ?? false); }
+<div class="container py-4" style="max-width:650px"><div class="alert @(verified ? "alert-success" : "alert-danger")">@(verified ? $"Your {ViewBag.Contact} was verified." : "The code could not be verified. Check it and try again before it expires.")</div><a asp-action="ProvisioningStatus" asp-route-id="@ViewBag.RequestId" class="btn btn-success">Check registration status</a></div>

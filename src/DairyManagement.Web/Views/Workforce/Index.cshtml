@@ -1,0 +1,25 @@
+@model WorkforceDashboardPageViewModel
+@{ ViewData["Title"] = "Workforce dashboard"; }
+<div class="page-heading"><div><div class="eyebrow">PEOPLE & OPERATIONS</div><h1>Workforce dashboard</h1><p class="muted">Shift, attendance, incentives and payroll status for @Model.BusinessDate.ToString("dd MMM yyyy").</p></div><a class="btn btn-primary" asp-action="Attendance">Open attendance</a></div>
+<div class="dashboard-grid">
+    <div class="panel p-4"><div class="muted small">Active workers</div><div class="display-6 fw-bold">@Model.Dashboard.ActiveWorkers</div><div class="muted small">@Model.Dashboard.ScheduledWorkers scheduled today</div></div>
+    <div class="panel p-4"><div class="muted small">Checked in / out</div><div class="display-6 fw-bold">@Model.Dashboard.CheckedIn / @Model.Dashboard.CheckedOut</div><div class="muted small">Attendance events from today</div></div>
+    <div class="panel p-4"><div class="muted small">Attendance review</div><div class="display-6 fw-bold">@Model.Dashboard.PendingReview</div><div class="muted small">@Model.Dashboard.Absent absent shifts</div></div>
+    <div class="panel p-4"><div class="muted small">Pending leave</div><div class="display-6 fw-bold">@Model.Dashboard.PendingLeaveRequests</div><div class="muted small">Requests awaiting a decision</div></div>
+    <div class="panel p-4"><div class="muted small">Corrections</div><div class="display-6 fw-bold">@Model.Dashboard.PendingCorrections</div><div class="muted small">Attendance corrections awaiting review</div></div>
+    <div class="panel p-4"><div class="muted small">Approved incentives this month</div><div class="display-6 fw-bold">₹@Model.Dashboard.ApprovedIncentivesThisMonth.ToString("N2")</div><div class="muted small">Payroll outstanding ₹@Model.Dashboard.PayrollOutstanding.ToString("N2")</div></div>
+</div>
+<div class="section-title"><h2>Module areas</h2><p class="muted">Open the part of workforce management you need.</p></div>
+<div class="dashboard-grid">
+@{
+    var canManage = User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager);
+    var canSupervise = canManage || User.IsInRole(DairyRoles.Supervisor);
+    var areas = new List<(string Action, string Title, string Description)> { ("Attendance", "Attendance", "Capture check-in/out, review shifts and finalize absences."), ("Corrections", "Corrections", "Review or submit attendance corrections."), ("Leaves", "Leave & holidays", "Request leave and review your dairy calendar."), ("Payroll", "Payroll & payslips", "Review your own payslip or manage the monthly payroll.") };
+    if (canSupervise) areas.Insert(0, ("Workers", "Workers", "View worker profiles in your authorized workspace."));
+    if (canManage) { areas.Add(("Shifts", "Shifts", "Create shifts and effective dated assignments.")); areas.Add(("Incentives", "Incentives", "Version incentive rules and calculate accepted litres.")); areas.Add(("Compensation", "Compensation", "Manage effective-dated rates and history.")); areas.Add(("Reports", "Reports", "Export attendance, performance, incentive and payroll reports.")); areas.Add(("Settings", "Workforce settings", "Configure tenant work schedule and location policy.")); }
+}
+@foreach (var item in areas)
+{
+    <a class="feature-card" asp-action="@item.Item1"><div class="feature-icon green">↗</div><h3>@item.Item2</h3><p>@item.Item3</p><span class="card-arrow">Open area →</span></a>
+}
+</div>

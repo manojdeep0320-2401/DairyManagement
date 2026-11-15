@@ -1,0 +1,4 @@
+@model FarmerPortalPage<FarmerSupportTicketDetails>
+@{ ViewData["Title"] = "Support requests"; }
+<div class="page-heading"><div><div class="eyebrow">SUPPORT</div><h1>Support requests</h1><p class="muted">Raising a request does not directly change a collection or financial record.</p></div><a class="btn btn-primary" asp-action="NewTicket">Open new support request</a></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Ticket</th><th>Type</th><th>Subject</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>@foreach (var x in Model.Items) { <tr><td>@x.TicketNumber</td><td>@x.Type</td><td>@x.Subject</td><td>@x.Status</td><td>@x.UpdatedAtUtc.ToLocalTime().ToString("g")</td><td><a asp-action="Ticket" asp-route-id="@x.Id">Open</a></td></tr> }@if (Model.Items.Count == 0) { <tr><td colspan="6" class="text-center muted py-4">No support requests yet.</td></tr> }</tbody></table></div></div>

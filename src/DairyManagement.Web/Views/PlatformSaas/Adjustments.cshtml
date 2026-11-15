@@ -1,0 +1,16 @@
+@model DairyManagement.Web.ViewModels.PlatformAdjustmentsViewModel
+@{ ViewData["Title"] = "Subscription adjustments"; }
+<div class="container-fluid py-3"><h1 class="h3">Subscription adjustments</h1><partial name="_Nav" />
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="alert alert-info">Debit and credit adjustments become invoice lines on the next checkout. Existing invoices are not rewritten. A different MFA-enabled platform administrator must approve each request.</div>
+<form asp-action="RequestAdjustment" method="post" class="card card-body mb-4"><div class="row g-3">
+    <div class="col-md-4"><label asp-for="TenantId" class="form-label">Dairy</label><select asp-for="TenantId" class="form-select"><option value="">Select dairy</option>@foreach (var tenant in Model.Tenants) { <option value="@tenant.Id">@tenant.DairyName (@tenant.TenantCode)</option> }</select></div>
+    <div class="col-md-2"><label asp-for="Type" class="form-label">Type</label><select asp-for="Type" asp-items="Html.GetEnumSelectList<DairyManagement.Core.Entities.SubscriptionAdjustmentType>()" class="form-select"></select></div>
+    <div class="col-md-2"><label asp-for="Amount" class="form-label">Amount</label><input asp-for="Amount" class="form-control" min="0.01" step="0.01" /></div>
+    <div class="col-md-4"><label asp-for="IdempotencyKey" class="form-label">Request key</label><input asp-for="IdempotencyKey" class="form-control" /></div>
+    <div class="col-12"><label asp-for="Reason" class="form-label">Reason</label><textarea asp-for="Reason" class="form-control" minlength="5" maxlength="500"></textarea></div>
+    <div class="col-12"><button class="btn btn-primary">Request adjustment</button></div>
+</div></form>
+<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Dairy</th><th>Type</th><th>Status</th><th>Amount</th><th>Reason</th><th>Requested by</th><th>Applied invoice</th><th>Review</th></tr></thead><tbody>
+@foreach (var item in Model.Adjustments) { <tr><td>@item.DairyName</td><td>@item.Type</td><td>@item.State</td><td>@item.CurrencyCode @item.Amount.ToString("N2")</td><td>@item.Reason</td><td>@item.RequestedByUserId</td><td>@item.AppliedInvoiceId</td><td>@if (item.State == DairyManagement.Core.Entities.SubscriptionAdjustmentState.Requested) { <form asp-action="ReviewAdjustment" method="post" class="d-flex gap-2"><input type="hidden" name="AdjustmentId" value="@item.Id"/><input type="hidden" name="Approve" value="true"/><input name="Reason" class="form-control form-control-sm" minlength="5" maxlength="500" placeholder="Review reason" required/><button class="btn btn-sm btn-success">Approve</button></form><form asp-action="ReviewAdjustment" method="post" class="d-flex gap-2 mt-1"><input type="hidden" name="AdjustmentId" value="@item.Id"/><input type="hidden" name="Approve" value="false"/><input name="Reason" class="form-control form-control-sm" minlength="5" maxlength="500" placeholder="Review reason" required/><button class="btn btn-sm btn-outline-danger">Reject</button></form> }</td></tr> }
+</tbody></table></div></div>

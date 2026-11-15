@@ -1,0 +1,137 @@
+@model DairyManagement.Web.ViewModels.MilkCollectionEntryViewModel
+@using DairyManagement.Core.Entities
+@using DairyManagement.Core.Security
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Milk collection entry";
+    var configured = ViewBag.SettingsConfigured is bool value && value;
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div><div class="eyebrow">MILK COLLECTION</div><h1 class="page-title mb-1">New collection</h1><p class="text-muted mb-0">Record litres and quality. Rate and amount will appear after approved pricing rules are configured.</p></div>
+    <div class="d-flex gap-2"><span id="milk-network-status" class="badge text-bg-success align-self-center">Checking connection…</span><a class="btn btn-outline-secondary" asp-action="OfflineQueue">Offline queue</a><a class="btn btn-outline-secondary" asp-action="Index">Collection history</a></div>
+</div>
+<div id="milk-offline-context" hidden data-user-id="@User.FindFirstValue(ClaimTypes.NameIdentifier)" data-tenant-id="@User.FindFirstValue("tenantid")" data-lookup-url="@Url.Action("FarmerLookup")" data-animal-choices-url="@Url.Action("AnimalChoices")" data-details-url="@Url.Action("Details")" data-gps-policy="@((ViewBag.GpsPolicy as TenantGpsPolicy?)?.ToString() ?? "Optional")" data-max-gps-accuracy="@ViewBag.MaximumGpsAccuracyMeters" data-gps-retention="@ViewBag.GpsRetentionDays"></div>
+@if (!configured)
+{
+    <div class="alert alert-warning">
+        <strong>Collection rules are not configured.</strong>
+        @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+        { <span>Save this dairy's approved quality limits and date window first: <a asp-action="Settings">Open collection rules</a>.</span> }
+        else { <span>Please ask your dairy manager to configure the collection rules.</span> }
+    </div>
+}
+else if (ViewBag.GpsRetentionDays is null)
+{
+    <div class="alert alert-warning">GPS retention is not configured yet. Milk can still be recorded without location, but GPS capture and automatic cleanup of older location data require the dairy Owner to set a retention period in <a asp-action="Settings">collection rules</a>.</div>
+}
+<form asp-action="Entry" method="post" id="milk-entry-form" class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input asp-for="ClientEntryId" type="hidden" />
+        <input asp-for="Latitude" type="hidden" />
+        <input asp-for="Longitude" type="hidden" />
+        <input asp-for="LocationAccuracyMeters" type="hidden" />
+        <input asp-for="LocationCapturedAtUtc" type="hidden" />
+        <input asp-for="LocationCaptureStatus" type="hidden" />
+        <input asp-for="GpsPolicyRevision" type="hidden" />
+        <input asp-for="DeviceId" type="hidden" />
+        <input asp-for="ClientCreatedAtUtc" type="hidden" />
+        <input asp-for="FarmerId" type="hidden" id="farmer-id" />
+        <div class="row g-3">
+            <div class="col-12 col-lg-6 position-relative">
+                <label class="form-label" for="farmer-search">Farmer</label>
+                <input id="farmer-search" class="form-control form-control-lg" autocomplete="off" placeholder="Search code, name, or mobile" aria-describedby="farmer-help" />
+                <div id="farmer-results" class="list-group position-absolute start-0 end-0 shadow" style="z-index:5; display:none"></div>
+                <div id="farmer-help" class="form-text">Choose an active farmer from this dairy.</div>
+                <span asp-validation-for="FarmerId" class="text-danger"></span>
+                <div id="farmer-selected" class="small text-success mt-1"></div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <label asp-for="CollectionDate" class="form-label">Collection date</label>
+                <input asp-for="CollectionDate" type="date" class="form-control form-control-lg" />
+                <span asp-validation-for="CollectionDate" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-3 col-lg-3">
+                <label asp-for="ShiftType" class="form-label">Shift</label>
+                <select asp-for="ShiftType" asp-items="Html.GetEnumSelectList<ShiftType>()" class="form-select form-select-lg">
+                    <option value="">Choose shift</option>
+                </select>
+                <span asp-validation-for="ShiftType" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <label asp-for="MilkType" class="form-label">Milk type</label>
+                <select asp-for="MilkType" asp-items="Html.GetEnumSelectList<MilkType>()" class="form-select form-select-lg">
+                    <option value="">Choose type</option>
+                </select>
+                <span asp-validation-for="MilkType" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <label asp-for="QuantityLitres" class="form-label">Quantity (litres)</label>
+                <input asp-for="QuantityLitres" type="number" inputmode="decimal" step="0.001" min="0.001" class="form-control form-control-lg" />
+                <span asp-validation-for="QuantityLitres" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <label asp-for="FatPercentage" class="form-label">Fat %</label>
+                <input asp-for="FatPercentage" type="number" inputmode="decimal" step="0.01" min="0" max="100" class="form-control form-control-lg" />
+                <span asp-validation-for="FatPercentage" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <label asp-for="SNFPercentage" class="form-label">SNF %</label>
+                <input asp-for="SNFPercentage" type="number" inputmode="decimal" step="0.01" min="0" max="100" class="form-control form-control-lg" />
+                <span asp-validation-for="SNFPercentage" class="text-danger"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="AnimalSourceStatus" class="form-label">Animal milk source declaration</label>
+                <select asp-for="AnimalSourceStatus" class="form-select form-select-lg">
+                    <option value="1">Known animal contributions allocated to this collection</option>
+                    <option value="3">Mixed / animal contribution unknown</option>
+                    <option value="2">Farmer declares no animal under withdrawal</option>
+                    <option value="4">Milk segregated from restricted animals</option>
+                </select>
+                <div class="form-text">If any animal has an active withdrawal restriction, milk remains on hold until veterinary review. This declaration does not itself clear a restriction.</div>
+            </div>
+            <input asp-for="AnimalAllocationComplete" type="hidden" value="true" />
+            <div class="col-12" id="animal-allocation-panel" hidden>
+                <div class="border rounded-3 p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2"><div><strong>Animal contribution allocation</strong><div class="form-text">Allocate the full collection quantity to active animals owned by the selected farmer. Species must match the milk type.</div></div><button type="button" id="add-animal-contribution" class="btn btn-sm btn-outline-primary">Add animal</button></div>
+                    <div id="animal-contribution-rows" class="mt-3">
+                    @for (var i = 0; i < Model.AnimalContributions.Count; i++)
+                    {
+                        <div class="row g-2 align-items-end mb-2" data-animal-contribution-row>
+                            <div class="col-md-7"><label class="form-label">Animal</label><select asp-for="AnimalContributions[i].AnimalId" asp-items="ViewBag.AnimalChoices" class="form-select animal-contribution-id"><option value="">Choose active animal</option></select></div>
+                            <div class="col-md-4"><label class="form-label">Litres</label><input asp-for="AnimalContributions[i].QuantityLitres" type="number" min="0.001" step="0.001" class="form-control animal-contribution-quantity" /></div>
+                            <div class="col-md-1"><button type="button" class="btn btn-outline-danger remove-animal-contribution" aria-label="Remove animal">×</button></div>
+                        </div>
+                    }
+                    </div>
+                </div>
+            </div>
+            @if (!User.IsInRole(DairyRoles.Collector))
+            {
+                <div class="col-12 col-md-6">
+                    <label asp-for="CollectorId" class="form-label">Collector (optional)</label>
+                    <select asp-for="CollectorId" asp-items="ViewBag.CollectorChoices" class="form-select"><option value="">No collector selected</option></select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="RouteId" class="form-label">Route (optional)</label>
+                    <select asp-for="RouteId" asp-items="ViewBag.RouteChoices" class="form-select"><option value="">No route selected</option></select>
+                </div>
+            }
+        </div>
+        <div class="row g-3 mt-3">
+            <div class="col-12 col-md-4"><div class="border rounded-3 p-3 h-100"><div class="small text-muted">RATE</div><strong>Pending pricing</strong></div></div>
+            <div class="col-12 col-md-4"><div class="border rounded-3 p-3 h-100"><div class="small text-muted">TOTAL AMOUNT</div><strong>Pending pricing</strong></div></div>
+            <div class="col-12 col-md-4"><div class="border rounded-3 p-3 h-100"><div class="small text-muted">GPS · @((ViewBag.GpsPolicy as TenantGpsPolicy?)?.ToString() ?? "Optional")</div><button class="btn btn-sm btn-outline-secondary mt-1" id="capture-gps" type="button">Capture location</button><div id="gps-status" class="small text-muted mt-2">Permission is requested only when you tap the button. GPS is captured once, not tracked continuously.</div></div></div>
+        </div>
+        <div id="offline-farmer-count" class="small text-muted mt-3">Authorized farmer cache loads while online and expires after 8 hours.</div>
+        <div id="milk-pending-count" class="small fw-semibold mt-1">Checking this device's sync queue…</div>
+        <div id="milk-sync-message" class="alert alert-info mt-3 mb-0" hidden></div>
+    </div>
+    <div class="card-footer bg-white border-0 px-4 pb-4 d-flex gap-2">
+        <button class="btn btn-primary btn-lg" type="submit" disabled="@(!configured)" id="save-milk-entry">Save collection</button>
+        <a class="btn btn-light btn-lg" asp-action="Entry">Clear form</a>
+    </div>
+</form>
+@section Scripts {
+<script src="~/js/milk-collection-entry.js" asp-append-version="true"></script>
+}

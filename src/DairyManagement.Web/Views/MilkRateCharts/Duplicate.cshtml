@@ -1,0 +1,7 @@
+@model DairyManagement.Web.ViewModels.MilkRateChartDuplicateViewModel
+@{ ViewData["Title"] = "Duplicate rate chart"; }
+<div class="mb-4"><a asp-action="Details" asp-route-id="@Model.SourceChartId" class="text-decoration-none">← Chart details</a><h1 class="h3 mt-2">Duplicate rate chart</h1><p class="text-muted">A duplicate is saved as a new draft; its rates can be edited before approval.</p></div>
+<form asp-action="Duplicate" method="post" class="card border-0 shadow-sm"><div class="card-body p-4"><div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><input asp-for="SourceChartId" type="hidden" />
+    <div class="mb-3"><label asp-for="NewChartCode" class="form-label">New chart code</label><input asp-for="NewChartCode" class="form-control" /><span asp-validation-for="NewChartCode" class="text-danger"></span></div>
+    <div><label asp-for="NewChartName" class="form-label">New chart name</label><input asp-for="NewChartName" class="form-control" /><span asp-validation-for="NewChartName" class="text-danger"></span></div>
+</div><div class="card-footer bg-white d-flex justify-content-end gap-2"><a asp-action="Details" asp-route-id="@Model.SourceChartId" class="btn btn-light">Cancel</a><button class="btn btn-primary">Create draft copy</button></div></form>

@@ -1,0 +1,70 @@
+@model DairyManagement.Web.ViewModels.CreateUserViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Add user"; }
+<div class="page-heading">
+    <div><div class="eyebrow">TEAM MEMBERS</div><h1>Add user</h1><p class="muted">Create an account and assign its workspace role.</p></div>
+    <a asp-action="Index" asp-route-tenantId="@Model.TenantId" class="btn btn-outline-secondary">Back to users</a>
+</div>
+<div class="panel form-panel">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">Full name</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label">Phone number</label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label">Role</label>
+                <select asp-for="Role" asp-items="@(new SelectList((string[])ViewBag.Roles))" class="form-select"></select>
+                @if (User.IsInRole("SuperAdmin"))
+                {
+                    <div class="form-text">Owner, Manager, and Collector accounts need an active dairy. SuperAdmin accounts do not.</div>
+                }
+                else
+                {
+                    <div class="form-text">Owners can add Managers and Collectors to their dairy. Only SuperAdmin can create an Owner.</div>
+                }
+            </div>
+            @if (User.IsInRole("SuperAdmin"))
+            {
+                var activeTenants = ViewBag.ActiveTenants as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+                <div class="col-md-6">
+                    <label asp-for="TenantId" class="form-label">Dairy workspace</label>
+                    @if (activeTenants.Any())
+                    {
+                        <select asp-for="TenantId" asp-items="activeTenants" class="form-select">
+                            <option value="">Select an active dairy</option>
+                        </select>
+                        <span asp-validation-for="TenantId" class="text-danger small"></span>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning mb-0">No active dairy exists yet. Create or activate a dairy before adding an Owner, Manager, or Collector.</div>
+                    }
+                </div>
+            }
+            <div class="col-md-6">
+                <label asp-for="InitialPassword" class="form-label">Temporary password</label>
+                <input asp-for="InitialPassword" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 12 characters with upper and lower case, a number and a symbol.</div>
+                <span asp-validation-for="InitialPassword" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary">Create user</button>
+            <a asp-action="Index" class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

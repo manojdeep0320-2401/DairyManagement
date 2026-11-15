@@ -1,0 +1,11 @@
+@model DairyManagement.Web.ViewModels.MilkPricingSettingsViewModel
+@using DairyManagement.Core.Entities
+@{ ViewData["Title"] = "Pricing settings"; }
+<div class="mb-4"><a asp-action="Index" class="text-decoration-none">← Rate charts</a><h1 class="h3 mt-2">Tenant pricing settings</h1><p class="text-muted">Har dairy Cow aur Buffalo ke liye apna method set karti hai. Yahan koi sample rate seed nahi hota.</p></div>
+<form asp-action="Settings" method="post" class="card border-0 shadow-sm"><div class="card-body p-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><input asp-for="ExpectedRowVersion" type="hidden" />
+    <div class="row g-3"><div class="col-md-6"><label asp-for="CowPricingMethod" class="form-label">Cow milk pricing</label><select asp-for="CowPricingMethod" asp-items="Html.GetEnumSelectList<MilkPricingMethod>()" class="form-select"><option value="">Not configured</option></select></div>
+        <div class="col-md-6"><label asp-for="BuffaloPricingMethod" class="form-label">Buffalo milk pricing</label><select asp-for="BuffaloPricingMethod" asp-items="Html.GetEnumSelectList<MilkPricingMethod>()" class="form-select"><option value="">Not configured</option></select></div></div>
+    <div class="alert alert-info mt-4 mb-0">Rate per litre aur collection amount 2 decimal places tak store honge. Midpoint rounding `AwayFromZero` rahegi.</div>
+</div><div class="card-footer bg-white d-flex justify-content-end gap-2"><a asp-action="Index" class="btn btn-light">Cancel</a><button class="btn btn-primary">Save settings</button></div></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

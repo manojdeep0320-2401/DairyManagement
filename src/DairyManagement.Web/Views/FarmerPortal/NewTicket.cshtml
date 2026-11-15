@@ -1,0 +1,9 @@
+@model FarmerSupportTicketRequest
+@{ ViewData["Title"] = "New support request"; }
+<div class="page-heading"><div><div class="eyebrow">SUPPORT</div><h1>Open a support request</h1><p class="muted">Choose a record type and provide its ID only if you want to link it. The server verifies access.</p></div></div>
+<div class="card card-body"><form asp-action="NewTicket" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Type" class="form-label">Request category</label><select asp-for="Type" asp-items="Html.GetEnumSelectList<FarmerSupportTicketType>()" class="form-select"></select></div>
+<div class="mb-3"><label asp-for="Subject" class="form-label">Subject</label><input asp-for="Subject" class="form-control" /><span asp-validation-for="Subject" class="text-danger small"></span></div>
+<div class="mb-3"><label asp-for="Description" class="form-label">Details</label><textarea asp-for="Description" class="form-control" rows="5"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+<div class="row g-2"><div class="col-md-5"><label asp-for="RelatedRecordType" class="form-label">Related record</label><select asp-for="RelatedRecordType" class="form-select"><option value="">None</option><option>MilkCollection</option><option>FarmerSettlement</option><option>FarmerPayment</option><option>FarmerAdvance</option><option>InventorySale</option></select></div><div class="col-md-7"><label asp-for="RelatedRecordId" class="form-label">Record ID</label><input asp-for="RelatedRecordId" class="form-control" /></div></div>
+<div class="d-flex gap-2 mt-4"><button class="btn btn-primary">Submit request</button><a class="btn btn-outline-secondary" asp-action="Tickets">Cancel</a></div></form></div>

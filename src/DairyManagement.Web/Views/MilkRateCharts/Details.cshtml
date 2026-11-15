@@ -1,0 +1,37 @@
+@model DairyManagement.Core.Contracts.MilkRateChartDetails
+@using DairyManagement.Core.Contracts
+@using DairyManagement.Core.Entities
+@{
+    ViewData["Title"] = "Rate chart details";
+    var versions = ViewBag.Versions as IReadOnlyList<MilkRateChartSummary> ?? [];
+    var canApprove = ViewBag.CanApprove is true;
+}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4"><div><a asp-action="Index" class="text-decoration-none">← Rate charts</a><h1 class="h3 mt-2 mb-1">@Model.ChartCode · @Model.ChartName</h1><div class="text-muted">@Model.MilkType · @Model.PricingMethod · Version @Model.VersionNumber · <span class="badge text-bg-light">@Model.Status</span></div></div><div class="d-flex flex-wrap gap-2"><a asp-action="Export" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Export Excel</a><a asp-action="Duplicate" asp-route-id="@Model.Id" class="btn btn-outline-primary">Duplicate</a>@if (Model.Status == MilkRateChartStatus.Draft) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit draft</a> }</div></div>
+<div class="card border-0 shadow-sm mb-4"><div class="card-body"><div class="row g-3"><div class="col-md-3"><div class="small text-muted">Effective from (UTC)</div><strong>@Model.EffectiveFromUtc.ToString("yyyy-MM-dd HH:mm:ss")</strong></div><div class="col-md-3"><div class="small text-muted">Effective to (UTC, exclusive)</div><strong>@(Model.EffectiveToUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "No end")</strong></div><div class="col-md-3"><div class="small text-muted">Approved</div><strong>@(Model.ApprovedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "Not approved")</strong></div><div class="col-md-3"><div class="small text-muted">Activated</div><strong>@(Model.ActivatedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "Not activated")</strong></div></div></div></div>
+<div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white fw-semibold">Rates</div><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Fat</th><th>Fat band</th><th>SNF band</th><th>Rate / litre</th></tr></thead><tbody>
+@foreach (var row in Model.Details.OrderBy(x => x.SortOrder))
+{
+    <tr><td>@(row.FatValue?.ToString("0.00") ?? "—")</td><td>@(row.FatFrom.HasValue ? $"[{row.FatFrom:0.00}, {row.FatTo:0.00}{(row.FatUpperInclusive ? "]" : ")")}" : "—")</td><td>@(row.SNFFrom.HasValue ? $"[{row.SNFFrom:0.00}, {row.SNFTo:0.00}{(row.SNFUpperInclusive ? "]" : ")")}" : "—")</td><td>₹@row.RatePerLitre.ToString("0.00")</td></tr>
+}
+</tbody></table></div></div>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (canApprove && Model.Status == MilkRateChartStatus.Draft)
+    { <form asp-action="Approve" method="post"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="btn btn-outline-success">Approve chart</button></form> }
+    @if (canApprove && Model.Status == MilkRateChartStatus.Approved)
+    { <form asp-action="Activate" method="post"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="btn btn-success">Activate / schedule</button></form> }
+    @if (canApprove && Model.Status == MilkRateChartStatus.Active)
+    { <form asp-action="Retire" method="post" class="d-flex gap-2"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><input name="effectiveToLocal" type="datetime-local" value="@ViewBag.RetireAtLocal" class="form-control form-control-sm" required /><button class="btn btn-outline-danger btn-sm">Retire at this time</button></form> }
+</div>
+<div class="card border-0 shadow-sm"><div class="card-header bg-white fw-semibold">Version history</div><div class="list-group list-group-flush">
+@foreach (var version in versions.OrderBy(x => x.VersionNumber))
+{
+    <div class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+        <span>@version.ChartCode · v@version.VersionNumber · @version.Status · @version.EffectiveFromUtc.ToString("yyyy-MM-dd HH:mm") UTC</span>
+        <span class="d-flex gap-2">
+            <a asp-action="Details" asp-route-id="@version.Id" class="btn btn-sm btn-outline-secondary">Open</a>
+            @if (version.Id != Model.Id)
+            { <a asp-action="Compare" asp-route-id="@Model.Id" asp-route-otherId="@version.Id" class="btn btn-sm btn-outline-primary">Compare</a> }
+        </span>
+    </div>
+}
+</div></div>

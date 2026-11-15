@@ -1,0 +1,16 @@
+.form-label { margin-bottom: 6px; color: #454d5b; font-size: .8rem; font-weight: 620; }
+.form-control, .form-select { min-height: 41px; border-color: #dfe3ea; border-radius: 10px; color: var(--color-text); background-color: #fff; font-size: .86rem; box-shadow: inset 0 1px 1px rgba(22, 24, 29, .015); }
+.form-control:focus, .form-select:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(139, 92, 246, .13); }
+.form-control::placeholder { color: #9aa2b1; }
+.form-control-sm, .form-select-sm { min-height: 34px; border-radius: 8px; font-size: .8rem; }
+textarea.form-control { min-height: 104px; }
+.form-text { color: var(--color-text-tertiary); font-size: .74rem; }
+.text-danger, .field-validation-error { color: #dc2626 !important; }
+.validation-summary-errors { margin-bottom: 14px; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 10px; color: #a32626; background: var(--color-danger-soft); font-size: .82rem; }
+.input-group-text { border-color: #dfe3ea; border-radius: 10px; color: #677184; background: #f9fafc; font-size: .84rem; }
+.form-check-input { width: 1.05em; height: 1.05em; border-color: #c6cad4; }
+.form-check-input:checked { border-color: var(--color-primary); background-color: var(--color-primary); }
+.form-check-input:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(139, 92, 246, .13); }
+.form-switch .form-check-input { width: 2.1em; }
+.form-control:disabled, .form-select:disabled { color: #8790a0; background-color: #f5f6f9; }
+input[type="file"].form-control { padding: 5px 8px; }

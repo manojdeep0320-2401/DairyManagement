@@ -1,0 +1,23 @@
+@model IReadOnlyList<DairyManagement.Core.Contracts.FarmerSettlementListItem>
+@{
+    ViewData["Title"] = "Farmer settlements";
+    var farmerId = (Guid)ViewBag.FarmerId;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><div class="eyebrow">FARMER LEDGER</div><h1 class="h3 mb-1">Settlements</h1><p class="text-muted mb-0">10-day cycles: 1–10, 11–20, and 21–month end.</p></div>
+    <a class="btn btn-outline-secondary" asp-controller="FarmerLedger" asp-action="Index" asp-route-farmerId="@farmerId">Open farmer ledger</a>
+</div>
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <h2 class="h6">Prepare a cycle draft</h2>
+    <p class="text-muted small">Choose any date in the 10-day cycle. Drafting does not finalize or change milk records.</p>
+    <form asp-action="CreateDraft" method="post" class="row g-3 align-items-end">
+        <input type="hidden" name="farmerId" value="@farmerId" />
+        <div class="col-auto"><label class="form-label" for="cycleAnchorDate">Date in cycle</label><input id="cycleAnchorDate" name="cycleAnchorDate" type="date" value="@ViewBag.CycleDate" class="form-control" required /></div>
+        <div class="col-auto"><button class="btn btn-primary">Create or refresh draft</button></div>
+    </form>
+</div></div>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Cycle</th><th>Status</th><th>Milk earnings</th><th>Outstanding</th><th></th></tr></thead><tbody>
+    @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-5">No settlement cycles yet. Prepare a draft when collections are ready.</td></tr> }
+    @foreach (var item in Model) { <tr><td>@item.CycleStartDate.ToString("dd MMM yyyy") – @item.CycleEndDate.ToString("dd MMM yyyy")</td><td><span class="badge @(item.Status == DairyManagement.Core.Entities.FarmerSettlementStatus.Finalized ? "text-bg-success" : "text-bg-secondary")">@item.Status</span></td><td>@item.PayableAmount.ToString("0.00")</td><td>@item.OutstandingAmount.ToString("0.00")</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Review</a></td></tr> }
+    </tbody></table></div></div>

@@ -1,0 +1,7 @@
+@model string[]
+@{ ViewData["Title"] = "Save recovery codes"; }
+<div class="container py-5" style="max-width:720px">
+    <div class="alert alert-warning"><strong>Save these recovery codes now.</strong> Each code can be used once if you lose access to your authenticator. They will not be shown again.</div>
+    <div class="card"><div class="card-body"><h1 class="h4">Platform MFA recovery codes</h1><div class="row g-2 mt-2">@foreach (var code in Model) { <div class="col-6"><code class="fs-5">@code</code></div> }</div></div></div>
+    <a class="btn btn-primary mt-4" asp-action="Login">Continue to sign in</a>
+</div>

@@ -1,0 +1,6 @@
+@{ ViewData["Title"] = "Import rate chart"; }
+<div class="mb-4"><a asp-action="Index" class="text-decoration-none">← Rate charts</a><h1 class="h3 mt-2">Import an Excel rate chart</h1><p class="text-muted">Import creates a draft only. Check every rate before approval.</p></div>
+<form asp-action="Import" method="post" enctype="multipart/form-data" class="card border-0 shadow-sm"><div class="card-body p-4"><div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <label for="workbook" class="form-label">Workbook (.xlsx, maximum 10 MB)</label><input id="workbook" name="workbook" type="file" accept=".xlsx" class="form-control" required />
+    <div class="small text-muted mt-3">First worksheet columns, in order: ChartCode, ChartName, MilkType, PricingMethod, EffectiveFromUtc, EffectiveToUtc, SortOrder, FatValue, FatFrom, FatTo, FatUpperInclusive, SNFFrom, SNFTo, SNFUpperInclusive, RatePerLitre. Timestamps must be ISO 8601 UTC. Leave fields unused by the selected pricing method blank.</div>
+</div><div class="card-footer bg-white d-flex justify-content-end gap-2"><a asp-action="Index" class="btn btn-light">Cancel</a><button class="btn btn-primary">Import as draft</button></div></form>

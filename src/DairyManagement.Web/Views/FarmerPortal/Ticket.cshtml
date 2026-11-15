@@ -1,0 +1,6 @@
+@model FarmerSupportTicketDetails
+@{ ViewData["Title"] = "Support ticket"; }
+<div class="page-heading"><div><div class="eyebrow">@Model.TicketNumber · @Model.Type</div><h1>@Model.Subject</h1><p class="muted">@Model.Status · Created @Model.CreatedAtUtc.ToLocalTime().ToString("g")</p></div></div>
+<div class="card mb-3"><div class="card-body"><p>@Model.Description</p>@if (Model.RelatedRecordId.HasValue) { <p class="small muted">Linked @Model.RelatedRecordType: @Model.RelatedRecordId</p> }</div></div>
+<div class="card mb-3"><div class="card-header bg-white"><strong>Conversation</strong></div><div class="card-body">@foreach (var x in Model.Messages) { <div class="border-bottom pb-2 mb-3"><strong>@x.AuthorName</strong><span class="small muted ms-2">@x.AuthorType · @x.CreatedAtUtc.ToLocalTime().ToString("g")</span><p class="mb-0 mt-1">@x.Message</p></div> }</div></div>
+@if (Model.Status != FarmerSupportTicketStatus.Closed) { <div class="card card-body"><form asp-action="Reply" method="post"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="Message">Add a reply</label><textarea class="form-control" id="Message" name="Message" rows="3" minlength="2" maxlength="4000" required></textarea><button class="btn btn-primary mt-3">Send reply</button></form></div> }

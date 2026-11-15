@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Portal" xml:space="preserve"><value>ખેડૂત પોર્ટલ</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>ડેશબોર્ડ</value></data>
+  <data name="Milk collections" xml:space="preserve"><value>દૂધ સંગ્રહ</value></data>
+  <data name="Settlements" xml:space="preserve"><value>પતાવટ</value></data>
+  <data name="Payments" xml:space="preserve"><value>ચુકવણીઓ</value></data>
+  <data name="Advances" xml:space="preserve"><value>એડવાન્સ</value></data>
+  <data name="Feed and medicine credit" xml:space="preserve"><value>ચારો અને દવા ઉધાર</value></data>
+  <data name="Notifications" xml:space="preserve"><value>સૂચનાઓ</value></data>
+  <data name="Support requests" xml:space="preserve"><value>સહાય વિનંતીઓ</value></data>
+  <data name="Account" xml:space="preserve"><value>ખાતું</value></data>
+  <data name="Profile and language" xml:space="preserve"><value>પ્રોફાઇલ અને ભાષા</value></data>
+  <data name="Private farmer workspace" xml:space="preserve"><value>ખાનગી ખેડૂત કાર્યસ્થળ</value></data>
+  <data name="My profile" xml:space="preserve"><value>મારી પ્રોફાઇલ</value></data>
+  <data name="Sign out" xml:space="preserve"><value>સાઇન આઉટ</value></data>
+  <data name="Pending pricing" xml:space="preserve"><value>ભાવ બાકી</value></data>
+  <data name="Pending bank payment" xml:space="preserve"><value>બેંક ચુકવણી બાકી</value></data>
+  <data name="Confirmed paid" xml:space="preserve"><value>પુષ્ટિ થયેલ ચુકવણી</value></data>
+  <data name="Outstanding" xml:space="preserve"><value>બાકી રકમ</value></data>
+  <data name="Estimated payable" xml:space="preserve"><value>અંદાજિત ચૂકવવાપાત્ર</value></data>
+  <data name="Last updated" xml:space="preserve"><value>છેલ્લે અપડેટ</value></data>
+  <data name="Download payment slip" xml:space="preserve"><value>ચુકવણી પત્રક ડાઉનલોડ કરો</value></data>
+  <data name="Open new support request" xml:space="preserve"><value>નવી સહાય વિનંતી કરો</value></data>
+</root>

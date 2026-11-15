@@ -1,0 +1,43 @@
+@model DairyManagement.Web.ViewModels.ReportCenterPageViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Reports center";
+}
+
+<section id="report-center" data-data-url="@Url.Action("Data", "Reports")" data-export-url="@Url.Action("Export", "Reports")">
+    <div class="page-heading">
+        <div><div class="eyebrow">OPERATIONS & FINANCE</div><h1>Reports center</h1><p class="muted">Tenant-scoped historical reports · @Model.From.ToString("dd MMM yyyy") – @Model.To.ToString("dd MMM yyyy")</p></div>
+        <a class="btn btn-outline-secondary" asp-controller="Analytics" asp-action="Index">Back to dashboard</a>
+    </div>
+
+    <div class="panel report-filter-panel">
+        <form id="report-filters" class="row g-3 align-items-end" method="get" asp-controller="Reports" asp-action="Index">
+            <div class="col-6 col-lg-2"><label class="form-label" for="report-from">From</label><input class="form-control" id="report-from" name="From" type="date" value="@Model.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" /></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="report-to">To</label><input class="form-control" id="report-to" name="To" type="date" value="@Model.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" /></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="report-kind">Report</label><select class="form-select" id="report-kind"><option value="collections">Milk collections</option><option value="farmers">Farmer-wise</option><option value="collectors">Collector performance</option><option value="routes">Route performance</option><option value="villages">Village report</option><option value="quality">Milk quality tests and decisions</option><option value="quality-farmers">Quality history by farmer</option><option value="quality-collectors">Quality trend by collector</option><option value="pending-pricing">Pending pricing</option><option value="sync-exceptions">Sync exceptions</option><option value="payments">Payment method report</option><option value="outstanding">Outstanding farmer balances</option><option value="settlements">Settlement cycles</option><option value="advance-outstanding">Advance outstanding principal</option><option value="advance-recovery">Advance recovery transactions</option></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="report-milk">Milk type</label><select class="form-select" id="report-milk" name="MilkType"><option value="">All milk</option><option value="1" selected="@(Model.Filter.MilkType == DairyManagement.Core.Entities.MilkType.Cow)">Cow</option><option value="2" selected="@(Model.Filter.MilkType == DairyManagement.Core.Entities.MilkType.Buffalo)">Buffalo</option></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="report-shift">Shift</label><select class="form-select" id="report-shift" name="ShiftType"><option value="">All shifts</option><option value="1" selected="@(Model.Filter.ShiftType == DairyManagement.Core.Entities.ShiftType.Morning)">Morning</option><option value="2" selected="@(Model.Filter.ShiftType == DairyManagement.Core.Entities.ShiftType.Evening)">Evening</option></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="report-village">Village</label><input class="form-control" id="report-village" name="Village" value="@Model.Filter.Village" maxlength="100" placeholder="All villages" /></div>
+            <div class="col-6 col-lg-3"><label class="form-label" for="report-search">Farmer search</label><input class="form-control" id="report-search" name="Search" value="@Model.Filter.Search" maxlength="100" placeholder="Name or farmer code" /></div>
+            <div class="col-6 col-lg-3"><label class="form-label" for="report-route">Route</label><select class="form-select" id="report-route" name="RouteId"><option value="">All routes</option>@foreach (var route in Model.RouteOptions) { <option value="@route.Id" selected="@(Model.Filter.RouteId == route.Id)">@route.RouteCode · @route.RouteName</option> }</select></div>
+            <div class="col-6 col-lg-3"><label class="form-label" for="report-collector">Collector</label><select class="form-select" id="report-collector" name="CollectorId"><option value="">All collectors</option>@foreach (var collector in Model.CollectorOptions) { <option value="@collector.Id" selected="@(Model.Filter.CollectorId == collector.Id)">@collector.CollectorCode · @collector.FullName</option> }</select></div>
+            <div class="col-12 col-lg-3 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">Apply filters</button><button class="btn btn-outline-secondary" id="report-reload" type="button">Refresh</button></div>
+        </form>
+    </div>
+
+    <div class="report-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div><h2 id="report-title">Milk collections</h2><p id="report-status" class="muted small" role="status" aria-live="polite">Showing @Model.Collections.TotalCount.ToString("N0") entries.</p></div>
+        @if (ViewBag.CanExport == true) { <div class="d-flex gap-2" id="report-exports"><button type="button" class="btn btn-outline-success" data-format="csv">Download CSV</button><button type="button" class="btn btn-outline-success" data-format="xlsx">Download Excel</button><button type="button" class="btn btn-outline-secondary" data-format="pdf">Download PDF</button></div> }
+    </div>
+    <div id="report-error" class="alert alert-warning d-none" role="alert"></div>
+    <div class="panel table-panel">
+        <div class="table-responsive"><table class="table align-middle report-table"><thead id="report-head"><tr><th>Date</th><th>Shift</th><th>Milk</th><th>Farmer</th><th>Village</th><th>Quantity</th><th>Fat</th><th>SNF</th><th>Amount</th><th>Status</th></tr></thead><tbody id="report-body">
+            @if (Model.Collections.Items.Count == 0) { <tr><td colspan="10" class="empty-table">No collection data for this period.</td></tr> }
+            else { foreach (var row in Model.Collections.Items) { <tr><td>@row.CollectionDate.ToString("yyyy-MM-dd")</td><td>@row.ShiftType</td><td>@row.MilkType</td><td>@row.FarmerCode · @row.FarmerName</td><td>@row.Village</td><td>@row.QuantityLitres.ToString("N3") L</td><td>@row.FatPercentage.ToString("N2")%</td><td>@row.SNFPercentage.ToString("N2")%</td><td>@(row.TotalAmount?.ToString("N2") ?? "Pending")</td><td>@row.PricingStatus · @row.SyncStatus</td></tr> } }
+        </tbody></table></div>
+        <div class="table-footer"><span id="report-count">@Model.Collections.TotalCount.ToString("N0") records</span><div class="d-flex align-items-center gap-2"><button class="btn btn-sm btn-outline-secondary" id="report-prev" type="button" disabled>Previous</button><span id="report-page">Page 1</span><button class="btn btn-sm btn-outline-secondary" id="report-next" type="button">Next</button></div></div>
+    </div>
+    <p class="analytics-footnote">Village reports use the farmer's current profile village because collections do not store a village snapshot. Sync exception reports show records known to the server, not entries still on a device. Payments are recorded ledger entries and do not prove an external transfer completed.</p>
+</section>
+
+@section Scripts { <script src="~/js/report-center.js" asp-append-version="true"></script> }

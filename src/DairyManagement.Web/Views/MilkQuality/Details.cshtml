@@ -1,0 +1,118 @@
+@model DairyManagement.Web.ViewModels.MilkQualityDetailsViewModel
+@using DairyManagement.Core.Entities
+@{
+    ViewData["Title"] = "Quality details";
+    var item = Model.Detail;
+    var tests = item.Samples.SelectMany(sample => sample.Attempts.Select(test => (Sample: sample, Test: test))).ToArray();
+}
+<div class="page-header"><div><div class="eyebrow">QUALITY RECORD</div><h1>@item.FarmerName <span class="text-secondary">· @item.CollectionDate.ToString("dd MMM yyyy")</span></h1><p class="text-secondary">Original collection is immutable: @item.OriginalQuantityLitres.ToString("0.000") L · @item.MilkType · Fat @item.OriginalFatPercentage.ToString("0.00")% · SNF @item.OriginalSNFPercentage.ToString("0.00")%</p></div><a asp-action="Index" class="btn btn-outline-secondary">Back to queue</a></div>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card card-body"><span class="text-secondary">Testing policy</span><strong>@(item.QualityTestingRequired ? "Required" : "Optional")</strong></div></div>
+    <div class="col-md-3"><div class="card card-body"><span class="text-secondary">Pricing</span><strong>@item.PricingStatus</strong></div></div>
+    <div class="col-md-3"><div class="card card-body"><span class="text-secondary">Accepted payable litres</span><strong>@(item.PayableQuantityLitres?.ToString("0.000") ?? "—")</strong></div></div>
+    <div class="col-md-3"><div class="card card-body"><span class="text-secondary">Current amount</span><strong>@(item.PayableAmount?.ToString("C") ?? "Pending")</strong></div></div>
+</div>
+@if (item.CurrentDecision is not null)
+{
+    <div class="alert alert-info"><strong>Current decision: @item.CurrentDecision.Status</strong> — accepted @item.CurrentDecision.AcceptedQuantityLitres.ToString("0.000") L, rejected @item.CurrentDecision.RejectedQuantityLitres.ToString("0.000") L, held @item.CurrentDecision.HeldQuantityLitres.ToString("0.000") L.<br /><span>@item.CurrentDecision.Reason</span><small class="d-block mt-1">Decision @item.CurrentDecision.SequenceNumber · @item.CurrentDecision.DecidedAtUtc.ToLocalTime().ToString("g") · @item.CurrentDecision.DecidedBy</small></div>
+}
+<div class="card mb-4"><div class="card-header d-flex justify-content-between"><strong>Samples and test attempts</strong><span>@item.Samples.Count sample(s) · @tests.Length test attempt(s)</span></div><div class="card-body">
+    @if (item.Samples.Count == 0) { <p class="text-secondary">No samples recorded yet.</p> }
+    @foreach (var sample in item.Samples)
+    {
+        <section class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between"><div><strong>@sample.SampleNumber</strong> <span class="badge text-bg-light">@sample.Status</span><small class="d-block text-secondary">Collected @sample.CollectedAtUtc.ToLocalTime().ToString("g") · by @sample.CollectedBy</small></div></div>
+            @if (sample.Attempts.Count == 0) { <p class="text-secondary mt-3">No test attempt recorded.</p> }
+            @foreach (var test in sample.Attempts)
+            {
+                <div class="table-responsive mt-3"><table class="table table-sm table-bordered mb-2"><thead><tr><th>Attempt</th><th>Fat / SNF</th><th>Temperature</th><th>Density</th><th>Acidity</th><th>Threshold review</th><th>Tested</th></tr></thead><tbody><tr><td>@test.AttemptNumber</td><td>@(test.FatPercentage?.ToString("0.00") ?? "—")% / @(test.SNFPercentage?.ToString("0.00") ?? "—")%</td><td>@(test.TemperatureCelsius?.ToString("0.0") ?? "—") °C</td><td>@(test.Density?.ToString("0.000") ?? "—") @test.DensityUnit</td><td>@(test.Acidity?.ToString("0.000") ?? "—") @test.AcidityUnit</td><td>@test.AssessmentStatus</td><td>@test.TestedAtUtc.ToLocalTime().ToString("g")<small class="d-block">@test.TestedBy · @test.TestMethod</small></td></tr></tbody></table></div>
+                @if (test.AdulterationTests is { Count: > 0 })
+                {
+                    <ul class="small mb-2">@foreach (var assay in test.AdulterationTests) { <li><strong>@assay.TestType: @assay.Result</strong> · @assay.Method · @assay.TestedAtUtc.ToLocalTime().ToString("g") · @assay.TestedBy @(string.IsNullOrWhiteSpace(assay.EvidenceReference) ? "" : $"· Evidence: {assay.EvidenceReference}")</li> }</ul>
+                }
+                @if (Model.CanRecordTests)
+                {
+                    <details class="mb-2"><summary class="btn btn-sm btn-outline-secondary">Add adulteration assay to attempt @test.AttemptNumber</summary>
+                        <form asp-action="RecordAdulterationTest" method="post" class="row g-2 mt-2">
+                            <input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid()" /><input type="hidden" name="SampleId" value="@sample.Id" /><input type="hidden" name="TestAttemptId" value="@test.Id" />
+                            <div class="col-md-3"><label class="form-label">Test type</label><select class="form-select" name="TestType" asp-items="Html.GetEnumSelectList<MilkAdulterationTestType>()"></select></div>
+                            <div class="col-md-2"><label class="form-label">Result</label><select class="form-select" name="Result" asp-items="Html.GetEnumSelectList<MilkAdulterationResult>()"></select></div>
+                            <div class="col-md-3"><label class="form-label">Method</label><input class="form-control" name="Method" maxlength="100" /></div>
+                            <div class="col-md-3"><label class="form-label">Evidence reference</label><input class="form-control" name="EvidenceReference" maxlength="500" /></div>
+                            <div class="col-md-10"><label class="form-label">Notes</label><input class="form-control" name="Notes" maxlength="1000" /></div>
+                            <input type="hidden" name="TestedAtUtc" value="@DateTimeOffset.UtcNow.ToString("O")" />
+                            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary w-100">Record assay</button></div>
+                        </form>
+                    </details>
+                }
+            }
+            @foreach (var retest in item.RetestRequests.Where(x => x.SampleId == sample.Id))
+            {
+                <details class="mt-2"><summary>Retest request · @retest.Status · @retest.Reason</summary><ul class="small mt-2">@foreach (var history in retest.History ?? []) { <li>@history.Action · @history.PerformedAtUtc.ToLocalTime().ToString("g") · @history.PerformedBy · @history.Reason</li> }</ul></details>
+            }
+            @if (Model.CanRecordTests)
+            {
+                <details class="mt-3"><summary class="btn btn-sm btn-outline-primary">@(sample.Attempts.Count == 0 ? "Record test result" : "Record approved retest attempt")</summary>
+                @if (sample.Attempts.Count > 0 && !item.RetestRequests.Any(x => x.SampleId == sample.Id && x.Status == MilkQualityRetestStatus.Approved))
+                { <p class="alert alert-warning mt-2 mb-0">A retest must be requested and approved before another attempt can be added.</p> }
+                else
+                {
+                    <form asp-action="RecordTest" method="post" class="row g-2 mt-2">
+                        <input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid()" /><input type="hidden" name="SampleId" value="@sample.Id" />
+                        <div class="col-md-2"><label class="form-label">Fat %</label><input class="form-control" type="number" step="0.01" name="FatPercentage" /></div>
+                        <div class="col-md-2"><label class="form-label">SNF %</label><input class="form-control" type="number" step="0.01" name="SNFPercentage" /></div>
+                        <div class="col-md-2"><label class="form-label">Temperature °C</label><input class="form-control" type="number" step="0.1" name="TemperatureCelsius" /></div>
+                        <div class="col-md-2"><label class="form-label">Density</label><input class="form-control" type="number" step="0.001" name="Density" /></div>
+                        <div class="col-md-2"><label class="form-label">Density unit</label><input class="form-control" name="DensityUnit" placeholder="e.g. g/mL" /></div>
+                        <div class="col-md-2"><label class="form-label">Assay type</label><select class="form-select" name="AdulterationTestType" asp-items="Html.GetEnumSelectList<MilkAdulterationTestType>()"></select></div>
+                        <div class="col-md-2"><label class="form-label">Assay result</label><select class="form-select" name="AdulterationResult" asp-items="Html.GetEnumSelectList<MilkAdulterationResult>()"></select></div>
+                        <div class="col-md-3"><label class="form-label">Acidity</label><input class="form-control" type="number" step="0.001" name="Acidity" /></div>
+                        <div class="col-md-3"><label class="form-label">Acidity unit</label><input class="form-control" name="AcidityUnit" /></div>
+                        <div class="col-md-3"><label class="form-label">Acidity method</label><input class="form-control" name="AcidityMethod" /></div>
+                        <div class="col-md-3"><label class="form-label">Test method</label><input class="form-control" name="TestMethod" required /></div>
+                        <div class="col-md-3"><label class="form-label">Device ID (optional)</label><input class="form-control" name="DeviceId" /></div>
+                        <div class="col-md-3"><label class="form-label">Adulteration method</label><input class="form-control" name="AdulterationMethod" /></div>
+                        <div class="col-md-6"><label class="form-label">Notes</label><input class="form-control" name="Notes" /></div>
+                        <input type="hidden" name="TestedAtUtc" value="@DateTimeOffset.UtcNow.ToString("O")" />
+                        <div class="col-12"><button class="btn btn-primary">Save immutable test attempt</button></div>
+                    </form>
+                }
+                </details>
+            }
+            @if (sample.Attempts.Count > 0 && Model.CanDecide)
+            {
+                <form asp-action="RequestRetest" method="post" class="row g-2 mt-2"><input type="hidden" name="SampleId" value="@sample.Id" /><input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid()" /><div class="col-md-9"><input class="form-control" name="Reason" minlength="5" maxlength="500" required placeholder="Reason for another sample test" /></div><div class="col-md-3"><button class="btn btn-outline-warning w-100">Request retest approval</button></div></form>
+            }
+        </section>
+    }
+    @if (Model.CanRecordTests)
+    {
+        <form asp-action="CreateSample" method="post" class="border-top pt-3 row g-2"><input type="hidden" name="MilkCollectionId" value="@item.CollectionId" /><input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid()" /><div class="col-md-4"><label class="form-label">Sample number (optional)</label><input class="form-control" name="SampleNumber" maxlength="80" /></div><div class="col-md-6"><label class="form-label">Notes</label><input class="form-control" name="Notes" maxlength="500" /></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-primary w-100">Add sample</button></div></form>
+    }
+</div></div>
+@if (Model.CanApproveRetest && item.RetestRequests.Any(x => x.Status == MilkQualityRetestStatus.PendingApproval))
+{
+    <div class="card mb-4"><div class="card-header"><strong>Retest approvals</strong></div><div class="card-body">
+        @foreach (var request in item.RetestRequests.Where(x => x.Status == MilkQualityRetestStatus.PendingApproval))
+        {
+            <form asp-action="ReviewRetest" method="post" class="row g-2 align-items-end border-bottom pb-3 mb-3"><input type="hidden" name="collectionId" value="@item.CollectionId" /><input type="hidden" name="RequestId" value="@request.Id" /><input type="hidden" name="ExpectedRowVersion" value="@request.RowVersion" /><div class="col-md-5"><strong>@request.RequestedBy</strong><div>@request.Reason</div></div><div class="col-md-5"><input class="form-control" name="Reason" required minlength="3" maxlength="500" placeholder="Review reason" /></div><div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="Approve" value="true" id="approve-@request.Id" /><label class="form-check-label" for="approve-@request.Id">Approve</label></div><button class="btn btn-sm btn-primary mt-1">Submit review</button></div></form>
+        }
+    </div></div>
+}
+@if (Model.CanDecide && tests.Length > 0)
+{
+    <div class="card mb-4"><div class="card-header"><strong>Record or supersede quality decision</strong></div><div class="card-body">
+        <p class="small text-secondary">Accepted, rejected and held quantities must add up to the original @item.OriginalQuantityLitres.ToString("0.000") L. Adulteration results are shown as evidence and do not automatically decide the collection.</p>
+        <form asp-action="RecordDecision" method="post"><input type="hidden" name="CollectionId" value="@item.CollectionId" /><input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid()" /><input type="hidden" name="ExpectedCollectionRowVersion" value="@item.RowVersion" />
+            <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Sample / attempt</th><th>Test result</th><th>Accepted quantity (L)</th></tr></thead><tbody>
+                @for (var i = 0; i < Model.Decision.Allocations.Count; i++)
+                {
+                    var alloc = Model.Decision.Allocations[i];
+                    var test = tests.Single(x => x.Test.Id == alloc.TestAttemptId).Test;
+                    <tr><td>@tests.Single(x => x.Test.Id == alloc.TestAttemptId).Sample.SampleNumber · @test.AttemptNumber<input type="hidden" name="Allocations[@i].TestAttemptId" value="@alloc.TestAttemptId" /></td><td>Fat @(test.FatPercentage?.ToString("0.00") ?? "—")% · SNF @(test.SNFPercentage?.ToString("0.00") ?? "—")% · @string.Join(", ", (test.AdulterationTests ?? []).Select(a => $"{a.TestType}: {a.Result}")) · @test.AssessmentStatus</td><td><input class="form-control form-control-sm" type="number" step="0.001" min="0" name="Allocations[@i].AcceptedQuantityLitres" value="0" /></td></tr>
+                }
+            </tbody></table></div>
+            <div class="row g-2"><div class="col-md-3"><label class="form-label">Rejected litres</label><input class="form-control" type="number" min="0" step="0.001" name="RejectedQuantityLitres" value="0" /></div><div class="col-md-3"><label class="form-label">Held litres</label><input class="form-control" type="number" min="0" step="0.001" name="HeldQuantityLitres" value="0" /></div><div class="col-md-6"><label class="form-label">Required reason</label><input class="form-control" name="Reason" minlength="3" maxlength="500" required /></div><div class="col-md-6"><label class="form-label">Completed retest request (optional)</label><select class="form-select" name="RetestRequestId"><option value="">Initial result</option>@foreach (var retest in item.RetestRequests.Where(x => x.Status == MilkQualityRetestStatus.Consumed)){<option value="@retest.Id">@retest.SampleId · @retest.Reason</option>}</select></div><div class="col-12"><button class="btn btn-primary">Save decision</button></div></div>
+        </form>
+    </div></div>
+}

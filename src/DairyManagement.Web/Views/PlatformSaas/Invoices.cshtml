@@ -1,0 +1,3 @@
+@model IReadOnlyList<DairyManagement.Core.Entities.SubscriptionInvoice>
+@{ ViewData["Title"] = "Subscription invoices"; }
+<div class="container-fluid py-3"><h1 class="h3">Subscription invoices</h1><partial name="_Nav"/><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Invoice</th><th>Tenant</th><th>Issued UTC</th><th>Due UTC</th><th>Status</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Paid</th></tr></thead><tbody>@foreach(var invoice in Model){<tr><td>@invoice.InvoiceNumber</td><td>@invoice.TenantId</td><td>@invoice.IssuedAtUtc</td><td>@invoice.DueAtUtc</td><td>@invoice.State</td><td>@invoice.Subtotal</td><td>@invoice.TaxAmount</td><td>@invoice.TotalAmount</td><td>@invoice.PaidAmount</td></tr>}</tbody></table></div></div>

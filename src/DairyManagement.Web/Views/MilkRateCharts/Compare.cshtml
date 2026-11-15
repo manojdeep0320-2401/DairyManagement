@@ -1,0 +1,43 @@
+@model DairyManagement.Core.Contracts.MilkRateChartVersionComparison
+@using DairyManagement.Core.Contracts
+@{
+    ViewData["Title"] = "Compare rate chart versions";
+    var versions = new[] { Model.Earlier, Model.Later };
+}
+<div class="mb-4">
+    <a asp-action="Details" asp-route-id="@Model.Later.Id" class="text-decoration-none">← Rate chart versions</a>
+    <h1 class="h3 mt-2">Compare versions</h1>
+    <p class="text-muted mb-0">Compare the saved rates and effective periods. Approved chart values stay unchanged.</p>
+</div>
+<div class="row g-4">
+@foreach (var chart in versions)
+{
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white">
+                <div class="fw-semibold">@chart.ChartCode · @chart.ChartName</div>
+                <div class="small text-muted">Version @chart.VersionNumber · @chart.Status · @chart.MilkType · @chart.PricingMethod</div>
+            </div>
+            <div class="card-body">
+                <div class="small mb-3">Effective: @chart.EffectiveFromUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC to @(chart.EffectiveToUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "open")</div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Fat</th><th>Fat band</th><th>SNF band</th><th>Rate / L</th></tr></thead>
+                        <tbody>
+                        @foreach (var row in chart.Details.OrderBy(x => x.SortOrder))
+                        {
+                            <tr>
+                                <td>@(row.FatValue?.ToString("0.00") ?? "—")</td>
+                                <td>@(row.FatFrom.HasValue ? $"[{row.FatFrom:0.00}, {row.FatTo:0.00}{(row.FatUpperInclusive ? "]" : ")")}" : "—")</td>
+                                <td>@(row.SNFFrom.HasValue ? $"[{row.SNFFrom:0.00}, {row.SNFTo:0.00}{(row.SNFUpperInclusive ? "]" : ")")}" : "—")</td>
+                                <td>₹@row.RatePerLitre.ToString("0.00")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+</div>

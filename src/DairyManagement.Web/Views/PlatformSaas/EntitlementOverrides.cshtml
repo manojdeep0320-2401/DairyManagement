@@ -1,0 +1,14 @@
+@model DairyManagement.Web.ViewModels.PlatformEntitlementOverrideViewModel
+@{ ViewData["Title"] = "Temporary entitlement overrides"; }
+<div class="container-fluid py-3"><h1 class="h3">Temporary entitlement overrides</h1><partial name="_Nav" />
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="alert alert-info">Overrides last at most 90 days. Enter only the feature or limit codes to change; other values remain from the dairy’s current purchased snapshot. The previous snapshot is restored automatically at expiry.</div>
+<form asp-action="EntitlementOverrides" method="post" class="card card-body mb-4">
+    <div class="mb-3"><label asp-for="TenantId" class="form-label">Dairy</label><select asp-for="TenantId" class="form-select"><option value="">Select dairy</option>@foreach (var tenant in Model.Tenants) { <option value="@tenant.Id">@tenant.DairyName (@tenant.TenantCode)</option> }</select></div>
+    <div class="row"><div class="col-md-6 mb-3"><label asp-for="FeatureLines" class="form-label">Feature overrides</label><textarea asp-for="FeatureLines" class="form-control" rows="5" placeholder="INVENTORY=true&#10;ADVANCED_REPORTS=false"></textarea><div class="form-text">One FEATURE_CODE=true/false per line.</div></div>
+    <div class="col-md-6 mb-3"><label asp-for="LimitLines" class="form-label">Limit overrides</label><textarea asp-for="LimitLines" class="form-control" rows="5" placeholder="FARMERS=500"></textarea><div class="form-text">One LIMIT_CODE=whole-number per line.</div></div></div>
+    <div class="mb-3"><label asp-for="EffectiveToUtc" class="form-label">Restore at (UTC)</label><input asp-for="EffectiveToUtc" type="datetime-local" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="Reason" class="form-label">Audit reason</label><textarea asp-for="Reason" class="form-control" required minlength="5" maxlength="500"></textarea></div>
+    <button class="btn btn-primary">Save temporary override</button>
+</form>
+<h2 class="h5">Recent override and restore snapshots</h2><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Dairy ID</th><th>Type</th><th>Effective</th><th>Expires</th><th>Reason</th><th>Admin</th></tr></thead><tbody>@foreach (var row in Model.RecentOverrides) { <tr><td>@row.TenantId</td><td>@row.Source</td><td>@row.EffectiveFromUtc.ToLocalTime():g</td><td>@row.EffectiveToUtc?.ToLocalTime().ToString("g")</td><td>@row.OverrideReason</td><td>@row.CreatedByUserId</td></tr> }</tbody></table></div></div>

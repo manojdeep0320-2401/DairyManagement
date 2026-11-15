@@ -1,0 +1,7 @@
+@model IReadOnlyList<DairyManagement.Core.Contracts.AnimalHealthAlertDetails>
+@{ ViewData["Title"] = "Health alerts"; }
+<div class="mb-4"><div class="eyebrow">REMINDERS</div><h1 class="page-title">Health alerts</h1><p class="text-muted">In-app reminders for scheduled care, veterinary follow-up and milk safety review.</p></div>
+@if (TempData["Status"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="GenerateAlerts" method="post" class="mb-3"><button class="btn btn-outline-primary">Generate due reminders</button></form>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Due</th><th>Animal</th><th>Alert</th><th>Description</th><th>Status</th></tr></thead><tbody>@foreach (var x in Model) { <tr><td>@x.DueDate</td><td>@x.AnimalTagNumber<br/><small class="text-muted">@x.FarmerName</small></td><td>@x.Title</td><td>@x.Description</td><td><span class="badge text-bg-@(x.Status == DairyManagement.Core.Entities.AnimalHealthAlertStatus.Open ? "warning" : "secondary")">@x.Status</span></td></tr> } @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted p-4">No open livestock alerts.</td></tr> }</tbody></table></div></div>

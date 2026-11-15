@@ -1,0 +1,69 @@
+@model DairyManagement.Web.ViewModels.MilkCollectionCorrectionViewModel
+@using DairyManagement.Core.Entities
+@{
+    ViewData["Title"] = "Request milk correction";
+}
+<div class="mb-4"><div class="eyebrow">CONTROLLED CORRECTION</div><h1 class="page-title mb-1">Correct collection</h1><p class="text-muted mb-0">Every correction needs a reason and keeps the previous values in history.</p></div>
+<form asp-action="Correction" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" id="milk-correction-form" class="card border-0 shadow-sm"><div class="card-body p-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input asp-for="ExpectedRowVersion" type="hidden" />
+    <input asp-for="FarmerId" type="hidden" id="farmer-id" />
+    <input asp-for="CollectorId" type="hidden" />
+    <input asp-for="RouteId" type="hidden" />
+    <input asp-for="FarmerLabel" type="hidden" />
+    <div class="row g-3">
+        <div class="col-12 col-md-6 position-relative"><label class="form-label" for="farmer-search">Farmer</label><input id="farmer-search" class="form-control" autocomplete="off" value="@Model.FarmerLabel" placeholder="Search code, name, or mobile" /><div id="farmer-results" class="list-group position-absolute start-0 end-0 shadow" style="z-index:5;display:none"></div><span asp-validation-for="FarmerId" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="CollectionDate" class="form-label">Collection date</label><input asp-for="CollectionDate" type="date" class="form-control" /><span asp-validation-for="CollectionDate" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="ShiftType" class="form-label">Shift</label><select asp-for="ShiftType" asp-items="Html.GetEnumSelectList<ShiftType>()" class="form-select"><option value="">Choose shift</option></select><span asp-validation-for="ShiftType" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="MilkType" class="form-label">Milk type</label><select asp-for="MilkType" asp-items="Html.GetEnumSelectList<MilkType>()" class="form-select"><option value="">Choose type</option></select><span asp-validation-for="MilkType" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="QuantityLitres" class="form-label">Quantity (litres)</label><input asp-for="QuantityLitres" type="number" step="0.001" min="0.001" inputmode="decimal" class="form-control" /><span asp-validation-for="QuantityLitres" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="FatPercentage" class="form-label">Fat %</label><input asp-for="FatPercentage" type="number" step="0.01" min="0" max="100" inputmode="decimal" class="form-control" /><span asp-validation-for="FatPercentage" class="text-danger"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="SNFPercentage" class="form-label">SNF %</label><input asp-for="SNFPercentage" type="number" step="0.01" min="0" max="100" inputmode="decimal" class="form-control" /><span asp-validation-for="SNFPercentage" class="text-danger"></span></div>
+        <div class="col-12"><div class="alert alert-light border mb-0">Collector and route stay as originally recorded. Current values: <strong>@(Model.CollectorLabel ?? "No collector")</strong> · <strong>@(Model.RouteLabel ?? "No route")</strong>.</div></div>
+        <div class="col-12"><label asp-for="Reason" class="form-label">Correction reason</label><textarea asp-for="Reason" class="form-control" rows="3" placeholder="Explain what was entered incorrectly and why this correction is needed."></textarea><span asp-validation-for="Reason" class="text-danger"></span></div>
+    </div>
+</div><div class="card-footer bg-white border-0 px-4 pb-4 d-flex gap-2"><button class="btn btn-primary" id="save-correction">Submit correction</button><a class="btn btn-light" asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]">Cancel</a></div></form>
+@section Scripts {
+<script>
+(() => {
+    const search = document.getElementById('farmer-search');
+    const farmerId = document.getElementById('farmer-id');
+    const label = document.getElementById('FarmerLabel');
+    const results = document.getElementById('farmer-results');
+    const lookup = '@Url.Action("FarmerLookup")';
+    let timer;
+    search.addEventListener('input', () => {
+        farmerId.value = '';
+        label.value = '';
+        clearTimeout(timer);
+        const term = search.value.trim();
+        if (term.length < 2) { results.replaceChildren(); results.style.display = 'none'; return; }
+        timer = setTimeout(async () => {
+            try {
+                const response = await fetch(`${lookup}?term=${encodeURIComponent(term)}`, { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error();
+                const farmers = await response.json();
+                results.replaceChildren();
+                for (const farmer of farmers) {
+                    const button = document.createElement('button');
+                    button.type = 'button'; button.className = 'list-group-item list-group-item-action';
+                    button.textContent = `${farmer.farmerCode} · ${farmer.fullName} · ${farmer.mobileNumber} · ${farmer.village}`;
+                    button.addEventListener('click', () => {
+                        farmerId.value = farmer.id;
+                        label.value = `${farmer.farmerCode} · ${farmer.fullName}`;
+                        search.value = label.value;
+                        results.style.display = 'none';
+                    });
+                    results.append(button);
+                }
+                if (!farmers.length) { const empty = document.createElement('div'); empty.className = 'list-group-item text-muted'; empty.textContent = 'No active farmer found.'; results.append(empty); }
+                results.style.display = 'block';
+            } catch { results.replaceChildren(); results.style.display = 'none'; }
+        }, 180);
+    });
+    document.getElementById('milk-correction-form').addEventListener('submit', () => {
+        const button = document.getElementById('save-correction'); button.disabled = true; button.textContent = 'Submitting…';
+    });
+})();
+</script>
+}

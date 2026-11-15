@@ -1,0 +1,16 @@
+@model DairyManagement.Web.ViewModels.MilkCollectionPermissionAdminViewModel
+@{
+    ViewData["Title"] = "Collection permissions";
+}
+<div class="mb-4"><div class="eyebrow">DAIRY ACCESS</div><h1 class="page-title mb-1">Collection permissions</h1><p class="text-muted mb-0">Grant per-user permission to correct collection records, view worker GPS, approve rate charts, or view farmer ledgers. Grants apply only to this dairy.</p></div>
+@if (TempData["Status"] is string status) { <div class="alert alert-success">@status</div> }
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<form asp-action="Grant" method="post" class="card border-0 shadow-sm mb-4"><div class="card-body"><div class="row g-3 align-items-end">
+    <div class="col-12 col-md-5"><label asp-for="UserId" class="form-label">Dairy user</label><select asp-for="UserId" class="form-select"><option value="">Choose a user</option>@foreach (var user in Model.Users) { <option value="@user.UserId">@user.FullName · @user.Email</option> }</select></div>
+    <div class="col-12 col-md-4"><label asp-for="Permission" class="form-label">Permission</label><select asp-for="Permission" asp-items="Html.GetEnumSelectList<TenantMilkCollectionPermission>()" class="form-select"></select></div>
+    <div class="col-12 col-md-3"><button class="btn btn-primary w-100">Grant permission</button></div>
+</div></div></form>
+<div class="card border-0 shadow-sm"><div class="card-header bg-white"><strong>Active grants</strong></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>User</th><th>Permission</th><th>Granted</th><th></th></tr></thead><tbody>
+@if (Model.Grants.Count == 0) { <tr><td colspan="4" class="text-muted p-4">No active grants. Users cannot submit corrections or view GPS until an Owner grants those permissions.</td></tr> }
+@foreach (var grant in Model.Grants) { <tr><td>@grant.FullName<br /><small class="text-muted">@grant.Email</small></td><td>@grant.Permission</td><td>@grant.GrantedAtUtc.ToLocalTime().ToString("g")</td><td class="text-end"><form asp-action="Revoke" method="post"><input type="hidden" name="id" value="@grant.Id" /><button class="btn btn-sm btn-outline-danger">Revoke</button></form></td></tr> }
+</tbody></table></div></div>

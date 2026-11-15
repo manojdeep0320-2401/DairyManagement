@@ -1,0 +1,4 @@
+@model IReadOnlyList<DairyManagement.Core.Contracts.BeneficiaryBankAccountHistoryDetails>
+@{ ViewData["Title"] = "Bank account history"; }
+<div class="mb-4"><a asp-action="Accounts">← Beneficiary accounts</a><h1 class="h3 mt-3">Bank account change history</h1><p class="text-muted">History stores masked snapshots only.</p></div>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>When (UTC)</th><th>Action</th><th>By</th><th>Reason</th><th>Masked snapshot</th></tr></thead><tbody>@if(Model.Count==0){<tr><td colspan="5" class="text-center text-muted py-4">No changes recorded.</td></tr>}@foreach(var row in Model){<tr><td>@row.ChangedAtUtc.ToString("dd MMM yyyy HH:mm")</td><td>@row.Action</td><td>@row.ChangedBy</td><td>@row.Reason</td><td><code>@row.MaskedSnapshotJson</code></td></tr>}</tbody></table></div></div>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Portal" xml:space="preserve"><value>PORTAL</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Milk collections" xml:space="preserve"><value>Milk collections</value></data>
+  <data name="Settlements" xml:space="preserve"><value>Settlements</value></data>
+  <data name="Payments" xml:space="preserve"><value>Payments</value></data>
+  <data name="Advances" xml:space="preserve"><value>Advances</value></data>
+  <data name="Feed and medicine credit" xml:space="preserve"><value>Feed and medicine credit</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Support requests" xml:space="preserve"><value>Support requests</value></data>
+  <data name="Account" xml:space="preserve"><value>ACCOUNT</value></data>
+  <data name="Profile and language" xml:space="preserve"><value>Profile and language</value></data>
+  <data name="Private farmer workspace" xml:space="preserve"><value>Private farmer workspace</value></data>
+  <data name="My profile" xml:space="preserve"><value>My profile</value></data>
+  <data name="Sign out" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Pending pricing" xml:space="preserve"><value>Pending pricing</value></data>
+  <data name="Pending bank payment" xml:space="preserve"><value>Pending bank payment</value></data>
+  <data name="Confirmed paid" xml:space="preserve"><value>Confirmed paid</value></data>
+  <data name="Outstanding" xml:space="preserve"><value>Outstanding</value></data>
+  <data name="Estimated payable" xml:space="preserve"><value>Estimated payable</value></data>
+  <data name="Last updated" xml:space="preserve"><value>Last updated</value></data>
+  <data name="Download payment slip" xml:space="preserve"><value>Download payment slip</value></data>
+  <data name="Open new support request" xml:space="preserve"><value>Open new support request</value></data>
+</root>

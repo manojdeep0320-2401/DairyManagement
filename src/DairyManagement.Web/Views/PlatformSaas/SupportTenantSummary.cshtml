@@ -1,0 +1,7 @@
+@model PlatformSupportTenantSummary
+@{
+    ViewData["Title"] = "Approved support summary";
+}
+<div class="page-heading"><div><div class="eyebrow">READ-ONLY SUPPORT SESSION</div><h1>@Model.DairyName</h1><p class="muted">Tenant @Model.TenantCode · expires @Model.AccessExpiresAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p></div><a class="btn btn-outline-secondary" asp-action="SupportAccess">Close session</a></div>
+<div class="alert alert-info">Owner-approved support request @Model.RequestId. Only aggregate counts are available; farmer details and financial records are not exposed.</div>
+<div class="row g-3"><div class="col-md-4"><div class="panel p-4"><div class="eyebrow">FARMERS</div><div class="display-6">@Model.FarmerCount</div></div></div><div class="col-md-4"><div class="panel p-4"><div class="eyebrow">COLLECTORS</div><div class="display-6">@Model.CollectorCount</div></div></div><div class="col-md-4"><div class="panel p-4"><div class="eyebrow">COLLECTIONS · 7 DAYS</div><div class="display-6">@Model.CollectionsLast7Days</div></div></div></div>

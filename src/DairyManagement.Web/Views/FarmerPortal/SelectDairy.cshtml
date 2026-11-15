@@ -1,0 +1,13 @@
+@model IReadOnlyList<FarmerPortalMembershipDetails>
+@{ ViewData["Title"] = "Choose dairy"; }
+<div class="page-heading"><div><div class="eyebrow">YOUR DAIRIES</div><h1>Choose a dairy</h1><p class="muted">Each dairy shows its own farmer record and financial history.</p></div></div>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+@foreach (var membership in Model)
+{
+    <div class="col-12 col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h2 class="h5">@membership.DairyName</h2><p class="muted mb-1">Farmer code: <strong>@membership.FarmerCode</strong></p><p class="mb-3">@membership.FarmerName</p>
+        <form asp-action="SelectDairy" method="post"><input type="hidden" name="MembershipId" value="@membership.Id" /><button class="btn btn-primary w-100">Open this dairy</button></form>
+    </div></div></div>
+}
+</div>

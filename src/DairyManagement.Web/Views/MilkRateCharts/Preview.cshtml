@@ -1,0 +1,21 @@
+@model DairyManagement.Web.ViewModels.MilkPricingPreviewViewModel
+@using DairyManagement.Core.Entities
+@{ ViewData["Title"] = "Preview rate"; }
+<div class="mb-4"><a asp-action="Index" class="text-decoration-none">← Rate charts</a><h1 class="h3 mt-2">Rate preview</h1><p class="text-muted">Preview same deterministic lookup as collection pricing; this does not create a collection.</p></div>
+<form asp-action="Preview" method="post" class="card border-0 shadow-sm"><div class="card-body p-4"><div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><input asp-for="TimeZoneName" type="hidden" />
+    <div class="row g-3"><div class="col-md-3"><label asp-for="MilkType" class="form-label">Milk type</label><select asp-for="MilkType" asp-items="Html.GetEnumSelectList<MilkType>()" class="form-select"><option value="">Choose</option></select></div>
+        <div class="col-md-3"><label asp-for="QuantityLitres" class="form-label">Quantity (litres)</label><input asp-for="QuantityLitres" class="form-control" type="number" step="0.001" min="0.001" /></div>
+        <div class="col-md-3"><label asp-for="FatPercentage" class="form-label">Fat %</label><input asp-for="FatPercentage" class="form-control" type="number" step="0.01" min="0" max="100" /></div>
+        <div class="col-md-3"><label asp-for="SNFPercentage" class="form-label">SNF %</label><input asp-for="SNFPercentage" class="form-control" type="number" step="0.01" min="0" max="100" /></div>
+        <div class="col-md-4"><label asp-for="PricingAtLocal" class="form-label">Pricing timestamp (@Model.TimeZoneName)</label><input name="PricingAtLocal" value="@Model.PricingAtLocal.ToString("yyyy-MM-ddTHH:mm")" type="datetime-local" class="form-control" /></div></div>
+</div><div class="card-footer bg-white d-flex justify-content-end"><button class="btn btn-primary">Calculate preview</button></div></form>
+@if (Model.Result is not null)
+{
+    var result = Model.Result;
+    <div class="card border-0 shadow-sm mt-4"><div class="card-body"><div class="eyebrow">PREVIEW RESULT</div>
+        @if (result.Status == MilkPricingStatus.Priced)
+        { <div class="row g-3 mt-1"><div class="col-md-3"><div class="small text-muted">Rate / litre</div><strong>₹@result.RatePerLitre?.ToString("0.00")</strong></div><div class="col-md-3"><div class="small text-muted">Estimated amount</div><strong>₹@result.TotalAmount?.ToString("0.00")</strong></div><div class="col-md-3"><div class="small text-muted">Method</div><strong>@result.PricingMethod</strong></div><div class="col-md-3"><div class="small text-muted">Chart</div><strong>@result.MilkRateChartId</strong></div></div> }
+        else { <div class="alert alert-warning mt-3 mb-0">PendingPricing: @result.PendingReason. Rate and amount remain null.</div> }
+    </div></div>
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,96 @@
+@model DairyManagement.Web.ViewModels.DashboardPageViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = User.IsInRole("Collector") ? "My collection dashboard" : "Dairy dashboard";
+    var period = Model.Summary.SelectedPeriod;
+    var selectedFrom = Model.Filter.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var selectedTo = Model.Filter.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+<section id="analytics-dashboard" class="dashboard-page" data-refresh-url="@Url.Action("Refresh", "Analytics")" data-poll-ms="60000">
+    <div class="page-heading analytics-heading dashboard-heading">
+        <div>
+            <div class="eyebrow dashboard-eyebrow"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> DAIRY BUSINESS OVERVIEW</div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="muted">Your collection, quality and payment activity at a glance.</p>
+            <div class="dashboard-period"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg><span>@period.From.ToString("dd MMM yyyy") – @period.To.ToString("dd MMM yyyy")</span><span class="period-separator">·</span><span>Daily dairy-local reporting period</span></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (!User.IsInRole("Collector")) { <a class="btn btn-outline-secondary" asp-controller="Reports" asp-action="Index">Open reports</a> }
+            <button type="button" class="btn btn-primary" id="dashboard-refresh"><svg class="icon" aria-hidden="true"><use href="#icon-repeat"></use></svg><span class="ms-1">Refresh dashboard</span></button>
+        </div>
+    </div>
+
+    <div class="analytics-toolbar panel">
+        <form id="dashboard-filters" method="get" asp-controller="Analytics" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-6 col-lg-2"><label class="form-label" for="filter-from">From</label><input class="form-control" id="filter-from" name="From" type="date" value="@selectedFrom" /></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="filter-to">To</label><input class="form-control" id="filter-to" name="To" type="date" value="@selectedTo" /></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="filter-milk">Milk type</label><select class="form-select" id="filter-milk" name="MilkType"><option value="">All milk</option><option value="1" selected="@(Model.Filter.MilkType == DairyManagement.Core.Entities.MilkType.Cow)">Cow</option><option value="2" selected="@(Model.Filter.MilkType == DairyManagement.Core.Entities.MilkType.Buffalo)">Buffalo</option></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="filter-shift">Shift</label><select class="form-select" id="filter-shift" name="ShiftType"><option value="">All shifts</option><option value="1" selected="@(Model.Filter.ShiftType == DairyManagement.Core.Entities.ShiftType.Morning)">Morning</option><option value="2" selected="@(Model.Filter.ShiftType == DairyManagement.Core.Entities.ShiftType.Evening)">Evening</option></select></div>
+            @if (!User.IsInRole("Collector"))
+            {
+                <div class="col-6 col-lg-2"><label class="form-label" for="filter-route">Route</label><select class="form-select" id="filter-route" name="RouteId"><option value="">All routes</option>@foreach (var route in Model.RouteOptions) { <option value="@route.Id" selected="@(Model.Filter.RouteId == route.Id)">@route.RouteCode · @route.RouteName</option> }</select></div>
+                <div class="col-6 col-lg-2"><label class="form-label" for="filter-collector">Collector</label><select class="form-select" id="filter-collector" name="CollectorId"><option value="">All collectors</option>@foreach (var collector in Model.CollectorOptions) { <option value="@collector.Id" selected="@(Model.Filter.CollectorId == collector.Id)">@collector.CollectorCode · @collector.FullName</option> }</select></div>
+            }
+            <div class="col-12 d-flex align-items-center justify-content-between pt-1"><button class="btn btn-outline-primary" type="submit">Apply filters</button><span id="dashboard-status" class="small text-secondary" role="status" aria-live="polite">Last updated @Model.Summary.GeneratedAtUtc.ToLocalTime().ToString("HH:mm:ss")</span></div>
+        </form>
+    </div>
+
+    <div id="dashboard-error" class="alert alert-warning mt-3 d-none" role="alert"></div>
+
+    <div class="analytics-section-heading dashboard-section-heading"><div><span class="section-kicker">LIVE OPERATIONS</span><h2>Today · @Model.Summary.BusinessDate.ToString("dd MMM yyyy")</h2><p class="muted">Milk quantities and quality use server-recorded collections.</p></div><span class="live-indicator"><span class="live-dot"></span> Live workspace data</span></div>
+    <div id="dashboard-kpis" class="analytics-kpi-grid dashboard-kpi-grid">
+        <article class="analytics-kpi metric-card metric-primary"><div class="analytics-kpi-label"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg></span><span>Milk collected</span></div><strong data-kpi="today-total">@Model.Summary.Today.TotalMilkLitres.ToString("N3") <small>L</small></strong><small data-kpi="today-count">@Model.Summary.Today.CollectionCount collection entries</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-blue"><svg class="icon" aria-hidden="true"><use href="#icon-cow"></use></svg></span><span>Cow milk</span></div><strong data-kpi="cow">@Model.Summary.Today.CowMilkLitres.ToString("N3") <small>L</small></strong><small>Today’s recorded volume</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-amber"><svg class="icon" aria-hidden="true"><use href="#icon-cow"></use></svg></span><span>Buffalo milk</span></div><strong data-kpi="buffalo">@Model.Summary.Today.BuffaloMilkLitres.ToString("N3") <small>L</small></strong><small>Today’s recorded volume</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-green"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span><span>Farmers supplied</span></div><strong data-kpi="farmers">@Model.Summary.Today.UniqueFarmerCount</strong><small>Unique farmers today</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg></span><span>Active collectors</span></div><strong data-kpi="collectors">@(Model.Summary.ActiveCollectorProfiles?.ToString() ?? "—")</strong><small>@(User.IsInRole("Collector") ? "Profile count is hidden" : "Active collector profiles")</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-blue"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Weighted Fat</span></div><strong data-kpi="fat">@(Model.Summary.Today.WeightedAverageFat?.ToString("N2") ?? "—")<small>%</small></strong><small>Quantity-weighted average</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-blue"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg></span><span>Weighted SNF</span></div><strong data-kpi="snf">@(Model.Summary.Today.WeightedAverageSNF?.ToString("N2") ?? "—")<small>%</small></strong><small>Quantity-weighted average</small></article>
+        <article class="analytics-kpi metric-card metric-finance"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-green"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg></span><span>Priced purchase value</span></div><strong data-kpi="purchase">₹@Model.Summary.Today.PricedPurchaseValue.ToString("N2")</strong><small>@(Model.Summary.Today.HasIncompletePricing ? "Incomplete: pending or review pricing exists" : "Priced collections only")</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-amber"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></span><span>Pending pricing</span></div><strong data-kpi="pending-pricing">@Model.Summary.Today.PendingPricingCount</strong><small>Rates unavailable</small></article>
+        <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-red"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg></span><span>Sync / review exceptions</span></div><strong data-kpi="exceptions">@(Model.Summary.Today.SyncConflictCount + Model.Summary.Today.PendingSyncCount + Model.Summary.Today.RequiresReviewCount + Model.Summary.Today.PricingReviewCount)</strong><small>Server-known records only</small></article>
+        @if (Model.Summary.FinancialPosition is { } financial)
+        {
+            <article class="analytics-kpi metric-card metric-finance"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-green"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg></span><span>Outstanding farmer payments</span></div><strong data-kpi="payable">₹@financial.PayableToFarmers.ToString("N2")</strong><small>Current ledger balance · @financial.FarmersWithPayableBalance farmers with payable balance</small></article>
+        }
+        else if (!User.IsInRole("Collector"))
+        {
+            <article class="analytics-kpi metric-card analytics-kpi-muted"><div class="analytics-kpi-label"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span><span>Outstanding farmer payments</span></div><strong>Restricted</strong><small>Manager needs View farmer ledger permission</small></article>
+        }
+        @if (ViewBag.AdvanceSummary is DairyManagement.Core.Contracts.FarmerAdvanceDashboardSummary advances)
+        {
+            <article class="analytics-kpi metric-card metric-finance"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-green"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg></span><span>Outstanding advance principal</span></div><strong>₹@advances.TotalOutstanding.ToString("N2")</strong><small>@advances.ActiveAdvanceCount active farmer advances</small></article>
+            <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Advance principal recovered</span></div><strong>₹@advances.TotalRecovered.ToString("N2")</strong><small>Posted repayments and settlement recoveries, net of reversals</small></article>
+            <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon metric-icon-amber"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg></span><span>Past-cycle recovery shortfall</span></div><strong>₹@advances.OverdueAmount.ToString("N2")</strong><small>@advances.OverdueAdvanceCount advances · no penalty</small></article>
+            <article class="analytics-kpi metric-card"><div class="analytics-kpi-label"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></span><span>Next cycle planned recovery</span></div><strong>₹@advances.UpcomingRecoveryAmount.ToString("N2")</strong><small>From active fixed recovery plans</small></article>
+        }
+    </div>
+
+    <div class="analytics-section-heading period-heading"><div><h2>Selected period</h2><p class="muted">@period.From.ToString("dd MMM yyyy") – @period.To.ToString("dd MMM yyyy")</p></div><span class="text-secondary small">Date grouping uses this dairy's time zone.</span></div>
+    <div class="analytics-chart-grid">
+        <article class="panel analytics-chart-card analytics-chart-wide"><div class="panel-heading"><div><h3>Milk collection trend</h3><p class="muted">Litres by collection date</p></div></div><div class="chart-wrap"><canvas id="collection-trend-chart" role="img" aria-label="Daily milk collection trend chart"></canvas><div class="chart-empty d-none">No collection data for this period.</div></div></article>
+        <article class="panel analytics-chart-card"><div class="panel-heading"><div><h3>Cow and Buffalo mix</h3><p class="muted">Accepted collection litres</p></div></div><div class="chart-wrap chart-wrap-doughnut"><canvas id="milk-type-chart" role="img" aria-label="Cow and Buffalo milk distribution chart"></canvas><div class="chart-empty d-none">No collection data for this period.</div></div></article>
+        <article class="panel analytics-chart-card analytics-chart-wide"><div class="panel-heading"><div><h3>Top routes</h3><p class="muted">Collection litres, selected period</p></div></div><div class="chart-wrap"><canvas id="route-performance-chart" role="img" aria-label="Route collection ranking chart"></canvas><div class="chart-empty d-none">No route collection data for this period.</div></div></article>
+    </div>
+
+    <div class="analytics-section-heading"><div><h2>Collector performance</h2><p class="muted">The signed-in Collector sees only their own results.</p></div></div>
+    <div class="panel table-panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Collector</th><th>Entries</th><th>Farmers</th><th>Litres</th><th>Weighted Fat</th><th>Weighted SNF</th><th>Exceptions</th></tr></thead><tbody id="collector-performance-rows"><tr><td colspan="7" class="empty-table">Loading collection data…</td></tr></tbody></table></div></div>
+
+    <div class="analytics-section-heading"><div><h2>Milk quality</h2><p class="muted">Test attempts are counted separately from collections; tested litres count each collection once.</p></div><a class="btn btn-sm btn-outline-primary" asp-controller="Reports" asp-action="Index">Open quality reports</a></div>
+    <div class="analytics-kpi-grid">
+        <article class="analytics-kpi"><span>Samples / test attempts</span><strong data-quality="tests">@Model.Quality.SampleCount / @Model.Quality.TestAttemptCount</strong><small><span data-quality="tested-collections">@Model.Quality.TestedCollectionCount</span> collections · <span data-quality="tested-litres">@Model.Quality.TestedMilkQuantityLitres.ToString("N3")</span> L tested</small></article>
+        <article class="analytics-kpi"><span>Accepted / rejected</span><strong><span data-quality="accepted">@Model.Quality.AcceptedQuantityLitres.ToString("N3")</span> / <span data-quality="rejected">@Model.Quality.RejectedQuantityLitres.ToString("N3")</span> L</strong><small>Latest collection decisions</small></article>
+        <article class="analytics-kpi"><span>On hold</span><strong data-quality="held">@Model.Quality.HeldQuantityLitres.ToString("N3") L</strong><small>Held quantity stays out of payable settlements</small></article>
+        <article class="analytics-kpi"><span>Acceptance rate</span><strong data-quality="acceptance">@(Model.Quality.QualityAcceptanceRatePercent?.ToString("N2") ?? "—")%</strong><small>Accepted ÷ (accepted + rejected); held excluded</small></article>
+        <article class="analytics-kpi"><span>Accepted test weighted Fat / SNF</span><strong><span data-quality="fat">@(Model.Quality.AcceptedTestWeightedFat?.ToString("N2") ?? "—")</span> / <span data-quality="snf">@(Model.Quality.AcceptedTestWeightedSNF?.ToString("N2") ?? "—")</span>%</strong><small>Weighted by accepted litres mapped to tests</small></article>
+        <article class="analytics-kpi"><span>Retests / pending reviews</span><strong><span data-quality="retests">@Model.Quality.RetestAttemptCount</span> / <span data-quality="pending">@Model.Quality.PendingQualityReviewCount</span></strong><small>Retest attempts · unresolved quality reviews</small></article>
+    </div>
+
+    <div class="analytics-footnote">PendingPricing values are not added to purchase totals. Sync figures cover records known to this server; unsynchronized device-only entries are not visible here.</div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script src="~/js/analytics-dashboard.js" asp-append-version="true"></script>
+}

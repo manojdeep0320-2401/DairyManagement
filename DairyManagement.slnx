@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DairyManagement.API/DairyManagement.API.csproj" />
+    <Project Path="src/DairyManagement.Core/DairyManagement.Core.csproj" />
+    <Project Path="src/DairyManagement.Data/DairyManagement.Data.csproj" />
+    <Project Path="src/DairyManagement.Web/DairyManagement.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DairyManagement.Tests/DairyManagement.Tests.csproj" />
+  </Folder>
+</Solution>

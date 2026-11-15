@@ -1,0 +1,14 @@
+@model DairyManagement.Web.ViewModels.TwoFactorLoginViewModel
+@{ ViewData["Title"] = "Platform administrator verification"; }
+<div class="auth-card">
+    <div class="eyebrow">PLATFORM ADMIN SECURITY</div><h1>Verify your sign-in</h1>
+    <p class="muted">Enter the current 6-digit code from your authenticator app.</p>
+    <form asp-action="LoginTwoFactor" method="post" class="mt-4">
+        <input asp-for="ReturnUrl" type="hidden" /><input asp-for="RememberMe" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <label asp-for="Code" class="form-label">Authenticator code</label>
+        <input asp-for="Code" class="form-control form-control-lg" autocomplete="one-time-code" inputmode="numeric" autofocus />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+        <button class="btn btn-primary btn-lg w-100 mt-4">Verify and continue</button>
+    </form>
+</div>

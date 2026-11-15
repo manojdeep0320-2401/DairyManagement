@@ -1,0 +1,14 @@
+@model DairyManagement.Web.ViewModels.AnimalRegistrationViewModel
+@{ ViewData["Title"] = "Register animal"; }
+<div class="mb-4"><div class="eyebrow">ANIMAL MASTER</div><h1 class="page-title">Register an animal</h1><p class="text-muted">Select an existing farmer. Animal registration will be recorded in ownership history.</p></div>
+<form asp-action="Create" method="post" class="card border-0 shadow-sm"><div class="card-body p-4"><div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div><div class="row g-3">
+<div class="col-md-6"><label asp-for="FarmerId" class="form-label">Farmer</label><select asp-for="FarmerId" asp-items="ViewBag.Farmers" class="form-select"><option value="">Choose farmer</option></select><span asp-validation-for="FarmerId" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="AnimalTagNumber" class="form-label">Animal tag</label><input asp-for="AnimalTagNumber" class="form-control" /><span asp-validation-for="AnimalTagNumber" class="text-danger"></span></div>
+<div class="col-md-4"><label asp-for="Species" class="form-label"></label><select asp-for="Species" asp-items="Html.GetEnumSelectList<DairyManagement.Core.Entities.AnimalSpecies>()" class="form-select"></select></div>
+<div class="col-md-4"><label asp-for="Sex" class="form-label"></label><select asp-for="Sex" asp-items="Html.GetEnumSelectList<DairyManagement.Core.Entities.AnimalSex>()" class="form-select"></select></div>
+<div class="col-md-4"><label asp-for="BreedId" class="form-label">Breed</label><select asp-for="BreedId" asp-items="ViewBag.Breeds" class="form-select"><option value="">Unknown / not listed</option></select></div>
+<div class="col-md-6"><label asp-for="OfficialIdentificationNumber" class="form-label">Official identification number <span class="text-muted">(optional)</span></label><input asp-for="OfficialIdentificationNumber" class="form-control" /><span asp-validation-for="OfficialIdentificationNumber" class="text-danger"></span></div>
+<div class="col-md-4"><label asp-for="DateOfBirth" class="form-label">Date of birth</label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+<div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2"><input asp-for="IsDateOfBirthEstimated" class="form-check-input" /><label asp-for="IsDateOfBirthEstimated" class="form-check-label">Date is estimated</label></div></div>
+<div class="col-md-4"><label asp-for="AcquisitionDate" class="form-label">Acquisition date</label><input asp-for="AcquisitionDate" type="date" class="form-control" /></div>
+<div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" rows="2" class="form-control"></textarea></div></div></div><div class="card-footer bg-white d-flex gap-2"><button class="btn btn-primary">Save animal</button><a asp-action="Animals" class="btn btn-light">Cancel</a></div></form>

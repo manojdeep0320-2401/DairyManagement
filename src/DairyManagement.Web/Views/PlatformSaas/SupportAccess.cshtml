@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Tenant support access";
+    var tenants = (IReadOnlyList<ValueTuple<Guid, string, string>>)ViewBag.Tenants;
+}
+<div class="page-heading"><div><div class="eyebrow">PLATFORM SECURITY</div><h1>Tenant support access</h1><p class="muted">Access requires the dairy Owner’s approval. Approved sessions last 30 minutes and show aggregate counts only.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Platform home</a></div>
+<div class="panel p-4 mb-4"><h2 class="h5">Request read-only support</h2><form asp-action="RequestSupportAccess" method="post" class="row g-3">
+    <div class="col-md-4"><label class="form-label">Dairy</label><select class="form-select" name="TenantId" required><option value="">Select a dairy</option>@foreach(var tenant in tenants){<option value="@tenant.Item1">@tenant.Item2 (@tenant.Item3)</option>}</select></div>
+    <div class="col-md-6"><label class="form-label">Reason</label><input class="form-control" name="Reason" minlength="10" maxlength="1000" required placeholder="Describe the support issue" /></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Request access</button></div>
+</form><p class="small muted mt-3 mb-0">The request expires after 24 hours if it is not reviewed. Every data read is audited. This tool does not expose farmer names, financial records or write actions.</p></div>
+<div class="panel p-4"><h2 class="h5">Open an approved summary session</h2><p class="small muted">Enter the request ID. The Owner must approve it first, and the session must still be within its 30-minute limit.</p><form asp-action="SupportTenantSummary" method="get" class="row g-2"><div class="col-md-6"><input class="form-control" type="text" name="id" placeholder="Support request ID" required /></div><div class="col-md-3"><button class="btn btn-outline-primary">Open summary</button></div></form></div>

@@ -1,0 +1,462 @@
+@using DairyManagement.Core.Security
+@using DairyManagement.Web.ViewComponents
+@using Microsoft.AspNetCore.Identity
+@inject Microsoft.Extensions.Localization.IStringLocalizer<DairyManagement.Web.FarmerPortalResource> Localizer
+@inject Microsoft.AspNetCore.Identity.UserManager<DairyManagement.Data.Identity.ApplicationUser> UserManager
+@{
+    var pageTitle = ViewData["Title"] as string ?? "Dairy Management";
+    var tenantWorkspaceContent = await Component.InvokeAsync("TenantWorkspace");
+    var navigationFeatures = Context.Items[TenantWorkspaceViewComponent.FeatureAccessItemKey] as TenantNavigationFeatureAccess;
+    bool CanUseFeature(string featureCode) => User.IsInRole(DairyRoles.SuperAdmin) || (navigationFeatures?.Allows(featureCode) ?? false);
+}
+<!DOCTYPE html>
+<html lang="@(User.FindFirst("farmerculture")?.Value ?? "en-IN")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#8b5cf6" />
+    <title>@pageTitle · DairyFlow</title>
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/typography.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/forms.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/tables.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/utilities.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/themes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/responsive.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system/animations.css" asp-append-version="true" />
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-currency" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-arrows" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4m4 14-4-4 4-4m-4 4h16"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M3 7v6h6M4 13a8 8 0 1 0 2-6L3 10"/></symbol>
+    <symbol id="icon-percent" viewBox="0 0 24 24"><path d="m19 5-14 14"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2z"/></symbol>
+    <symbol id="icon-map" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="icon-droplet" viewBox="0 0 24 24"><path d="M12 22a8 8 0 0 0 8-8c0-4-8-12-8-12S4 10 4 14a8 8 0 0 0 8 8z"/><path d="M8 14a4 4 0 0 0 4 4"/></symbol>
+    <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 3v14m-6-6 6 6 6-6M5 21h14"/></symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 21V7m-6 6 6-6 6 6M5 3h14"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-cow" viewBox="0 0 24 24"><path d="M4 8 2 5m18 3 2-3M5 8h14v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M9 12h.01M15 12h.01M9 16h6M8 20v2m8-2v2"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="icon-thermometer" viewBox="0 0 24 24"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0z"/><path d="M11 11v6"/></symbol>
+    <symbol id="icon-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L15 12l-3-3z"/></symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-3v2a3 3 0 0 1-3 3H3"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0z"/><path d="M12 9v4m0 4h.01"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+@if (User.Identity?.IsAuthenticated == true && User.IsInRole(DairyRoles.FarmerPortal) && CanUseFeature("FARMER_PORTAL"))
+{
+    <div class="app-shell has-mobile-bottom-nav">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="FarmerPortal" asp-action="Dashboard"><span class="brand-mark">D</span><span>DairyFlow<small>FARMER PORTAL</small></span></a>
+            <nav class="sidebar-nav" id="sidebar-navigation" aria-label="Farmer portal navigation">
+            <div class="sidebar-label">@Localizer["Portal"]</div>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg> @Localizer["Dashboard"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Animals"><svg class="icon" aria-hidden="true"><use href="#icon-cow"></use></svg> @Localizer["My animals"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Collections"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg> @Localizer["Milk collections"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Settlements"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> @Localizer["Settlements"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Payments"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> @Localizer["Payments"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Advances"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"></use></svg> @Localizer["Advances"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="FeedCredit"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> @Localizer["Feed and medicine credit"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Notifications"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg> @Localizer["Notifications"]</a>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Tickets"><svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg> @Localizer["Support requests"]</a>
+            <div class="sidebar-label mt-4">@Localizer["Account"]</div>
+            <a class="side-link" asp-controller="FarmerPortal" asp-action="Profile"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> @Localizer["Profile and language"]</a>
+            <div class="nav-search-empty" id="nav-search-empty" hidden>@Localizer["No matching pages"]</div>
+            </nav>
+            <div class="sidebar-bottom"><span class="status-dot"></span> @Localizer["Private farmer workspace"]</div>
+        </aside>
+        <button class="app-backdrop" id="sidebar-backdrop" type="button" tabindex="-1" aria-label="Close navigation"></button>
+        <main class="main-area" id="main-content" tabindex="-1">
+            <header class="topbar">
+                <div class="topbar-start">
+                    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg></button>
+                    <partial name="_Breadcrumbs" />
+                    @tenantWorkspaceContent
+                </div>
+                <div class="topbar-actions">
+                    <label class="nav-search" aria-label="Search portal pages"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="nav-search" type="search" placeholder="Search pages…" autocomplete="off" aria-label="Search portal pages" /><kbd>/</kbd></label>
+                    <div class="dropdown quick-actions">
+                        <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span class="d-none d-sm-inline ms-1">@Localizer["Quick action"]</span></button>
+                        <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" asp-controller="FarmerPortal" asp-action="Collections">@Localizer["View collections"]</a></li><li><a class="dropdown-item" asp-controller="FarmerPortal" asp-action="NewTicket">@Localizer["Contact dairy support"]</a></li></ul>
+                    </div>
+                <div class="dropdown">
+                    <button class="profile-trigger" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar">@(string.IsNullOrEmpty(User.Identity?.Name) ? "F" : User.Identity.Name.Substring(0, 1).ToUpperInvariant())</span><span class="profile-name">@User.Identity?.Name</span><svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" asp-controller="FarmerPortal" asp-action="Profile">@Localizer["My profile"]</a></li>
+                        <li><form asp-controller="FarmerPortal" asp-action="Logout" method="post"><button class="dropdown-item text-danger">@Localizer["Sign out"]</button></form></li>
+                    </ul>
+                </div>
+                </div>
+            </header>
+            <div class="content-wrap"><partial name="_Alerts" />@RenderBody()</div>
+        </main>
+        <nav class="mobile-bottom-nav" aria-label="Farmer shortcuts">
+            <a asp-controller="FarmerPortal" asp-action="Dashboard" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg><span>@Localizer["Home"]</span></a>
+            <a asp-controller="FarmerPortal" asp-action="Collections" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Collections" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg><span>@Localizer["Milk"]</span></a>
+            <a asp-controller="FarmerPortal" asp-action="Payments" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Payments" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg><span>@Localizer["Payments"]</span></a>
+            <a asp-controller="FarmerPortal" asp-action="Notifications" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Notifications" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg><span>@Localizer["Updates"]</span></a>
+            <a asp-controller="FarmerPortal" asp-action="Profile" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg><span>@Localizer["Profile"]</span></a>
+        </nav>
+    </div>
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="app-shell @(User.IsInRole(DairyRoles.Collector) && (CanUseFeature("ADVANCED_REPORTS") || CanUseFeature("COLLECTOR_MANAGEMENT") || CanUseFeature("CORE_COLLECTION")) ? "has-mobile-bottom-nav" : "")">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">D</span><span>DairyFlow<small>MANAGEMENT</small></span></a>
+            <nav class="sidebar-nav" id="sidebar-navigation" aria-label="Dairy workspace navigation">
+            @if (User.IsInRole(DairyRoles.SuperAdmin))
+            {
+                <div class="sidebar-label">PLATFORM</div>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> SaaS overview</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Tenants"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg> Dairies &amp; subscriptions</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="ProvisioningRequests"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Registration review</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Plans"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Plans &amp; entitlements</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Trials"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg> Trials</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Invoices"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> SaaS invoices</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Payments"><svg class="icon" aria-hidden="true"><use href="#icon-arrows"></use></svg> Gateway payments</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Refunds"><svg class="icon" aria-hidden="true"><use href="#icon-undo"></use></svg> Refunds</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Coupons"><svg class="icon" aria-hidden="true"><use href="#icon-percent"></use></svg> Coupons</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Revenue"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Revenue analytics</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> Billing setup</a>
+                <a class="side-link" asp-controller="PlatformSaas" asp-action="Audit"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Platform audit</a>
+            }
+            <div class="sidebar-label">OVERVIEW</div>
+            <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg> Overview</a>
+            @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager) || User.IsInRole(DairyRoles.Collector)) && CanUseFeature("ADVANCED_REPORTS"))
+            {
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Analytics" ? "active" : "")" asp-controller="Analytics" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Dairy dashboard</a>
+            }
+            @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+            {
+                @if (CanUseFeature("ADVANCED_REPORTS"))
+                {
+                    <div class="sidebar-label mt-4">REPORTS</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Reports center</a>
+                }
+                @if (CanUseFeature("EXPENSE_MANAGEMENT") || CanUseFeature("FARMER_LEDGER") || CanUseFeature("BANK_PAYMENTS"))
+                {
+                    <div class="sidebar-label mt-4">FINANCE</div>
+                    @if (CanUseFeature("EXPENSE_MANAGEMENT")) { <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")" asp-controller="Expenses" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Dairy expenses</a> }
+                    @if (CanUseFeature("FARMER_LEDGER"))
+                    {
+                        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "FarmerAdvances" ? "active" : "")" asp-controller="FarmerAdvances" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Advances &amp; recovery</a>
+                        <a class="side-link" asp-controller="FarmerAdvances" asp-action="ReviewQueue"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Advance review queue</a>
+                        <a class="side-link" asp-controller="FarmerSettlements" asp-action="ReviewQueue"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Settlement review</a>
+                    }
+                    @if (CanUseFeature("BANK_PAYMENTS"))
+                    {
+                        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BankPayments" ? "active" : "")" asp-controller="BankPayments" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Bank payments</a>
+                        <a class="side-link" asp-controller="BankPayments" asp-action="ApprovalQueue"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Payment approvals</a>
+                        <a class="side-link" asp-controller="BankPayments" asp-action="Accounts"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Beneficiary accounts</a>
+                        <a class="side-link" asp-controller="BankPayments" asp-action="CreateBatch"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg> Create payment batch</a>
+                        <a class="side-link" asp-controller="BankPayments" asp-action="Failures"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg> Failed payments</a>
+                        <a class="side-link" asp-controller="BankPayments" asp-action="Reports"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Bank payment reports</a>
+                        <a class="side-link" asp-controller="BankPayments" asp-action="History"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Payment history</a>
+                        @if (User.IsInRole(DairyRoles.Owner)) { <a class="side-link" asp-controller="BankPayments" asp-action="Templates"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Bank templates</a><a class="side-link" asp-controller="BankPayments" asp-action="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> Bank payment settings</a> }
+                    }
+                }
+            }
+            @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+            {
+                @if (CanUseFeature("FARMER_MANAGEMENT"))
+                {
+                    <div class="sidebar-label mt-4">DAIRY OPERATIONS · FARMERS</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Farmers" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" asp-controller="Farmers" asp-action="Dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Farmer dashboard</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Farmers" && ViewContext.RouteData.Values["action"]?.ToString() != "Dashboard" ? "active" : "")" asp-controller="Farmers" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg> Farmer list</a>
+                }
+                @if (CanUseFeature("FARMER_PORTAL"))
+                {
+                    <div class="sidebar-label mt-4">FARMER PORTAL</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "FarmerPortalAdmin" ? "active" : "")" asp-controller="FarmerPortalAdmin" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Portal administration</a>
+                }
+                @if (CanUseFeature("INVENTORY"))
+                {
+                    <div class="sidebar-label mt-4">INVENTORY &amp; FARMER CREDIT</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Inventory" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Inventory" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Inventory dashboard</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="Products"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Products</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="Purchases"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"></use></svg> Purchases</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="Stock"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Stock</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="Sales"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg> Farmer sales</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="Credit"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Farmer credit</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="ExpiryAlerts"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg> Expiry alerts</a>
+                    <a class="side-link" asp-controller="Inventory" asp-action="Reports"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Inventory reports</a>
+                }
+                @if (CanUseFeature("COLLECTOR_MANAGEMENT"))
+                {
+                    <div class="sidebar-label mt-4">DAIRY OPERATIONS · COLLECTORS</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Collectors" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" asp-controller="Collectors" asp-action="Dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Collection overview</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Collectors" ? "active" : "")" asp-controller="Collectors" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Collectors</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Routes" ? "active" : "")" asp-controller="Routes" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-map"></use></svg> Routes</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Villages" ? "active" : "")" asp-controller="Villages" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg> Villages</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CollectorRouteAssignments" ? "active" : "")" asp-controller="CollectorRouteAssignments" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-arrows"></use></svg> Assignments</a>
+                }
+                @if (CanUseFeature("CORE_COLLECTION"))
+                {
+                    <div class="sidebar-label mt-4">MILK COLLECTION</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MilkCollections" && ViewContext.RouteData.Values["action"]?.ToString() != "Settings" ? "active" : "")" asp-controller="MilkCollections" asp-action="Entry"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg> Milk entry</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Milk history</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="OfflineQueue"><svg class="icon" aria-hidden="true"><use href="#icon-arrows"></use></svg> Offline queue</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="Summary"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Daily summary</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="CorrectionQueue"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Correction review</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="AdjustmentQueue"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Settled adjustments</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> Collection rules</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MilkRateCharts" ? "active" : "")" asp-controller="MilkRateCharts" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Milk rate charts</a>
+                }
+                @if (CanUseFeature("MILK_QUALITY"))
+                {
+                    <div class="sidebar-label mt-4">MILK QUALITY</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MilkQuality" ? "active" : "")" asp-controller="MilkQuality" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Quality checks</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MilkQualitySettings" ? "active" : "")" asp-controller="MilkQualitySettings" asp-action="Configuration"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg> Milk quality setup</a>
+                }
+                @if (User.IsInRole(DairyRoles.Owner) && CanUseFeature("CORE_OPERATIONS"))
+                {
+                    <div class="sidebar-label mt-4">TEAM ACCESS</div>
+                    <a class="side-link" asp-controller="MilkCollectionPermissions" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg> Collection permissions</a>
+                }
+            }
+            @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager) || User.IsInRole(DairyRoles.Veterinarian)) && CanUseFeature("ANIMAL_HEALTH"))
+            {
+                <div class="sidebar-label mt-4">LIVESTOCK &amp; ANIMAL HEALTH</div>
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Livestock" ? "active" : "")" asp-controller="Livestock" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-cow"></use></svg> Livestock dashboard</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Animals"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg> Animal master</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Breeds"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Breed master</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Health"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Health records</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Amendments"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Clinical amendment queue</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Vaccinations"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Vaccinations</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Deworming"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Deworming</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Treatments"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Treatments</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Withdrawals"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg> Milk withdrawal</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="RestrictedCollections"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg> Restricted collection review</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Breeding"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg> Breeding &amp; calving</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Lactations"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Lactations</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Production"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg> Animal production</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Alerts"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg> Health alerts</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Reports"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Livestock reports</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="CorrectionRequests"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Farmer correction requests</a>
+                <a class="side-link" asp-controller="Livestock" asp-action="Veterinarians"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg> Veterinary credentials</a>
+            }
+            @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager) || User.IsInRole(DairyRoles.Supervisor) || User.IsInRole(DairyRoles.Worker) || User.IsInRole(DairyRoles.Collector)) && CanUseFeature("WORKFORCE"))
+            {
+                <div class="sidebar-label mt-4">WORKFORCE</div>
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Workforce" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Workforce" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Workforce dashboard</a>
+                @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager) || User.IsInRole(DairyRoles.Supervisor))
+                { <a class="side-link" asp-controller="Workforce" asp-action="Workers"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Worker profiles</a> }
+                @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+                { <a class="side-link" asp-controller="Workforce" asp-action="Shifts"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg> Shift setup</a> }
+                <a class="side-link" asp-controller="Workforce" asp-action="Attendance"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Attendance</a>
+                <a class="side-link" asp-controller="Workforce" asp-action="Corrections"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Corrections</a>
+                <a class="side-link" asp-controller="Workforce" asp-action="Leaves"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Leave & holidays</a>
+                @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+                { <a class="side-link" asp-controller="Workforce" asp-action="Incentives"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Incentives</a> }
+                <a class="side-link" asp-controller="Workforce" asp-action="Compensation"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Compensation</a>
+                <a class="side-link" asp-controller="Workforce" asp-action="Payroll"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Payroll</a>
+                <a class="side-link" asp-controller="Workforce" asp-action="Reports"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Workforce reports</a>
+                @if (User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+                { <a class="side-link" asp-controller="Workforce" asp-action="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> Workforce settings</a> }
+            }
+            @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager) || User.IsInRole(DairyRoles.ChillingCentreOperator)) && CanUseFeature("CHILLING_CENTRES"))
+            {
+                <div class="sidebar-label mt-4">CHILLING CENTRES</div>
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ChillingOperations" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" asp-controller="ChillingOperations" asp-action="Dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Chilling dashboard</a>
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ChillingCentres" ? "active" : "")" asp-controller="ChillingCentres" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Chilling centres & tanks</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Stock"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Tank stock</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Receipts"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"></use></svg> Milk receipts</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Batches"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Milk batches</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Temperature"><svg class="icon" aria-hidden="true"><use href="#icon-thermometer"></use></svg> Temperature history</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Transfers"><svg class="icon" aria-hidden="true"><use href="#icon-arrows"></use></svg> Transfers</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Dispatches"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg> Milk dispatch</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Adjustments"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Wastage & reconciliation</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Maintenance"><svg class="icon" aria-hidden="true"><use href="#icon-tool"></use></svg> Tank maintenance</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Alerts"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg> Chilling alerts</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Reports"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Chilling reports</a>
+                <a class="side-link" asp-controller="ChillingOperations" asp-action="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> Temperature policy</a>
+            }
+            @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager)) && CanUseFeature("DISTRIBUTION"))
+            {
+                <div class="sidebar-label mt-4">DISTRIBUTION</div>
+                <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Distribution" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Distribution" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Distribution dashboard</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Customers"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Customers &amp; addresses</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Products"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg> Milk products</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Rates"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Customer selling rates</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Orders"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Customer orders</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="RecurringOrders"><svg class="icon" aria-hidden="true"><use href="#icon-repeat"></use></svg> Recurring orders</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Routes"><svg class="icon" aria-hidden="true"><use href="#icon-map"></use></svg> Delivery routes</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Availability"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Milk availability</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Dispatches"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg> Distribution dispatches</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Deliveries"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Delivery confirmation</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Returns"><svg class="icon" aria-hidden="true"><use href="#icon-undo"></use></svg> Milk returns</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="QualityReview"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg> Return quality review</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Wastage"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg> Milk wastage</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Invoices"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Customer invoices</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Payments"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Customer payments</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Outstanding"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Customer outstanding</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Reports"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Distribution reports</a>
+                <a class="side-link" asp-controller="Distribution" asp-action="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> Distribution settings</a>
+            }
+            else if ((User.IsInRole(DairyRoles.Worker) || User.IsInRole(DairyRoles.Supervisor)) && CanUseFeature("DISTRIBUTION"))
+            {
+                <div class="sidebar-label mt-4">DISTRIBUTION</div>
+                <a class="side-link" asp-controller="Distribution" asp-action="Deliveries"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> My deliveries</a>
+            }
+            @if (User.IsInRole(DairyRoles.Collector))
+            {
+                @if (CanUseFeature("COLLECTOR_MANAGEMENT"))
+                {
+                    <div class="sidebar-label mt-4">MY ROUTES</div>
+                    <a class="side-link" asp-controller="CollectorPortal" asp-action="MyRoutes"><svg class="icon" aria-hidden="true"><use href="#icon-map"></use></svg> My routes</a>
+                }
+                @if (CanUseFeature("CORE_COLLECTION"))
+                {
+                    <div class="sidebar-label mt-4">MILK COLLECTION</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MilkCollections" && ViewContext.RouteData.Values["action"]?.ToString() != "Index" ? "active" : "")" asp-controller="MilkCollections" asp-action="Entry"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg> Milk entry</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> My collections</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="OfflineQueue"><svg class="icon" aria-hidden="true"><use href="#icon-arrows"></use></svg> Offline queue</a>
+                    <a class="side-link" asp-controller="MilkCollections" asp-action="Summary"><svg class="icon" aria-hidden="true"><use href="#icon-trend"></use></svg> Daily summary</a>
+                }
+                @if (CanUseFeature("MILK_QUALITY"))
+                {
+                    <div class="sidebar-label mt-4">QUALITY</div>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MilkQuality" ? "active" : "")" asp-controller="MilkQuality" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Quality checks</a>
+                }
+            }
+            @if (User.IsInRole(DairyRoles.Owner))
+            {
+                <div class="sidebar-label mt-4">ADMINISTRATION</div>
+                @if (CanUseFeature("CORE_OPERATIONS"))
+                {
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Team members</a>
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SecurityCompliance" ? "active" : "")" asp-controller="SecurityCompliance" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg> Security &amp; compliance</a>
+                }
+                <a class="side-link" asp-controller="Saas" asp-action="Billing"><svg class="icon" aria-hidden="true"><use href="#icon-currency"></use></svg> Subscription &amp; billing</a>
+            }
+            <div class="nav-search-empty" id="nav-search-empty" hidden>No matching pages</div>
+            </nav>
+            <div class="sidebar-bottom"><span class="status-dot"></span> Secure workspace</div>
+        </aside>
+        <button class="app-backdrop" id="sidebar-backdrop" type="button" tabindex="-1" aria-label="Close navigation"></button>
+        <main class="main-area" id="main-content" tabindex="-1">
+            <header class="topbar">
+                <div class="topbar-start">
+                    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle navigation" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg></button>
+                    <partial name="_Breadcrumbs" />
+                    @tenantWorkspaceContent
+                </div>
+                <div class="topbar-actions">
+                    <label class="nav-search" aria-label="Search navigation"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="nav-search" type="search" placeholder="Search pages…" autocomplete="off" aria-label="Search navigation pages" /><kbd>/</kbd></label>
+                     @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager) || User.IsInRole(DairyRoles.Collector))
+                          && (CanUseFeature("CORE_COLLECTION")
+                              || ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+                                  && (CanUseFeature("FARMER_MANAGEMENT") || CanUseFeature("EXPENSE_MANAGEMENT")))))
+                    {
+                        <div class="dropdown quick-actions">
+                            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span class="d-none d-sm-inline ms-1">Quick action</span></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (CanUseFeature("CORE_COLLECTION")) { <li><a class="dropdown-item" asp-controller="MilkCollections" asp-action="Entry">Record milk collection</a></li> }
+                                @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager)) && CanUseFeature("FARMER_MANAGEMENT")) { <li><a class="dropdown-item" asp-controller="Farmers" asp-action="Create">Register farmer</a></li> }
+                                @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager)) && CanUseFeature("EXPENSE_MANAGEMENT")) { <li><a class="dropdown-item" asp-controller="Expenses" asp-action="Create">Record expense</a></li> }
+                            </ul>
+                        </div>
+                    }
+                    @if (User.IsInRole(DairyRoles.SuperAdmin))
+                    {
+                        <div class="dropdown quick-actions">
+                            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span class="d-none d-sm-inline ms-1">Platform actions</span></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-controller="PlatformSaas" asp-action="ProvisioningRequests">Review registrations</a></li>
+                                <li><a class="dropdown-item" asp-controller="PlatformSaas" asp-action="Tenants">Open tenant directory</a></li>
+                            </ul>
+                        </div>
+                    }
+                    @if ((User.IsInRole(DairyRoles.Owner) || User.IsInRole(DairyRoles.Manager))
+                         && (CanUseFeature("FARMER_LEDGER") || CanUseFeature("CORE_COLLECTION") || CanUseFeature("WORKFORCE")))
+                    {
+                        <div class="dropdown quick-actions">
+                            <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open work queues"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (CanUseFeature("FARMER_LEDGER")) { <li><a class="dropdown-item" asp-controller="FarmerSettlements" asp-action="ReviewQueue">Settlement review queue</a></li> }
+                                @if (CanUseFeature("CORE_COLLECTION")) { <li><a class="dropdown-item" asp-controller="MilkCollections" asp-action="CorrectionQueue">Collection correction queue</a></li> }
+                                @if (CanUseFeature("WORKFORCE")) { <li><a class="dropdown-item" asp-controller="Workforce" asp-action="Corrections">Attendance corrections</a></li> }
+                            </ul>
+                        </div>
+                    }
+                    @if (User.IsInRole(DairyRoles.SuperAdmin))
+                    {
+                        <div class="dropdown quick-actions">
+                            <button class="icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open platform work queues"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg></button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-controller="PlatformSaas" asp-action="ProvisioningRequests">Registration review</a></li>
+                                <li><a class="dropdown-item" asp-controller="PlatformSaas" asp-action="Audit">Platform activity</a></li>
+                            </ul>
+                        </div>
+                    }
+                <div class="dropdown">
+                    <button class="profile-trigger" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar">@(string.IsNullOrEmpty(User.Identity?.Name) ? "U" : User.Identity.Name.Substring(0, 1).ToUpperInvariant())</span><span class="profile-name">@User.Identity?.Name</span><svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">My profile</a></li>
+                        <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change password</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><form asp-controller="Account" asp-action="Logout" method="post" data-clear-milk-cache><button class="dropdown-item text-danger">Sign out</button></form></li>
+                    </ul>
+                </div>
+                </div>
+            </header>
+            <div class="content-wrap">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </div>
+        </main>
+        @if (User.IsInRole(DairyRoles.Collector) && (CanUseFeature("ADVANCED_REPORTS") || CanUseFeature("COLLECTOR_MANAGEMENT") || CanUseFeature("CORE_COLLECTION")))
+        {
+            <nav class="mobile-bottom-nav" aria-label="Collector shortcuts">
+                @if (CanUseFeature("ADVANCED_REPORTS")) { <a asp-controller="Analytics" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Analytics" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg><span>Home</span></a> }
+                @if (CanUseFeature("CORE_COLLECTION"))
+                {
+                    <a asp-controller="MilkCollections" asp-action="Entry" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Entry" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-droplet"></use></svg><span>Milk entry</span></a>
+                    <a asp-controller="MilkCollections" asp-action="OfflineQueue" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "OfflineQueue" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-arrows"></use></svg><span>Sync</span></a>
+                }
+                @if (CanUseFeature("COLLECTOR_MANAGEMENT")) { <a asp-controller="CollectorPortal" asp-action="MyRoutes" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "CollectorPortal" ? "active" : "")"><svg class="icon" aria-hidden="true"><use href="#icon-map"></use></svg><span>Routes</span></a> }
+            </nav>
+        }
+    </div>
+}
+else
+{
+    <main class="auth-shell" id="main-content" tabindex="-1"><partial name="_Alerts" />@RenderBody()</main>
+}
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <script src="~/js/core/sidebar.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/milk-offline.js" asp-append-version="true"></script>
+    <script src="~/js/milk-session.js" asp-append-version="true"></script>
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e"><link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css"><link rel="stylesheet" href="/css/site.css">
+  <title>Offline milk entry · DairyFlow</title>
+</head>
+<body class="bg-light">
+<main class="container py-4" style="max-width:900px">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4"><div><div class="eyebrow">OFFLINE COLLECTION</div><h1 class="h3">Milk collection entry</h1><p class="text-muted">Saved on this device; server checks run when you reconnect.</p></div><span id="milk-network-status" class="badge text-bg-warning">Offline</span></div>
+  <div id="milk-offline-context" hidden data-offline-shell="true" data-lookup-url="/MilkCollections/FarmerLookup" data-details-url="/MilkCollections/Details"></div>
+  <div class="alert alert-warning">This page stores collection entries in this browser. Entries stay tied to the account that last opened the dairy portal.</div>
+  <div id="offline-entry-area"><form id="milk-entry-form" class="card border-0 shadow-sm" novalidate>
+    <div class="card-body p-4">
+      <input name="ClientEntryId" type="hidden" id="ClientEntryId"><input name="Latitude" type="hidden" id="Latitude"><input name="Longitude" type="hidden" id="Longitude"><input name="LocationAccuracyMeters" type="hidden" id="LocationAccuracyMeters"><input name="LocationCapturedAtUtc" type="hidden" id="LocationCapturedAtUtc"><input name="DeviceId" type="hidden" id="DeviceId"><input name="ClientCreatedAtUtc" type="hidden" id="ClientCreatedAtUtc">
+      <input name="FarmerId" id="farmer-id" type="hidden">
+      <div class="row g-3">
+        <div class="col-12 position-relative"><label class="form-label" for="farmer-search">Farmer</label><input id="farmer-search" class="form-control form-control-lg" autocomplete="off" placeholder="Search cached code, name, or mobile"><div id="farmer-results" class="list-group position-absolute start-0 end-0 shadow" style="z-index:5;display:none"></div><div id="farmer-selected" class="small text-success mt-1"></div></div>
+        <div class="col-6"><label class="form-label" for="CollectionDate">Collection date</label><input name="CollectionDate" id="CollectionDate" type="date" class="form-control form-control-lg" required></div>
+        <div class="col-6"><label class="form-label" for="ShiftType">Shift</label><select name="ShiftType" id="ShiftType" class="form-select form-select-lg" required><option value="">Choose shift</option><option value="1">Morning</option><option value="2">Evening</option></select></div>
+        <div class="col-6"><label class="form-label" for="MilkType">Milk type</label><select name="MilkType" id="MilkType" class="form-select form-select-lg" required><option value="">Choose type</option><option value="1">Cow</option><option value="2">Buffalo</option></select></div>
+        <div class="col-6"><label class="form-label" for="QuantityLitres">Quantity (litres)</label><input name="QuantityLitres" id="QuantityLitres" type="number" inputmode="decimal" step="0.001" min="0.001" class="form-control form-control-lg" required></div>
+        <div class="col-6"><label class="form-label" for="FatPercentage">Fat %</label><input name="FatPercentage" id="FatPercentage" type="number" inputmode="decimal" step="0.01" min="0" max="100" class="form-control form-control-lg" required></div>
+        <div class="col-6"><label class="form-label" for="SNFPercentage">SNF %</label><input name="SNFPercentage" id="SNFPercentage" type="number" inputmode="decimal" step="0.01" min="0" max="100" class="form-control form-control-lg" required></div>
+        <div class="col-12"><button class="btn btn-outline-secondary" id="capture-gps" type="button">Capture location (optional)</button><div class="small text-muted mt-2" id="gps-status">GPS permission is requested only after tapping the button.</div></div>
+      </div>
+      <div id="offline-farmer-count" class="small text-muted mt-3"></div><div id="milk-pending-count" class="small fw-semibold mt-1"></div><div id="milk-sync-message" class="alert alert-info mt-3 mb-0" hidden></div>
+    </div>
+    <div class="card-footer bg-white border-0 px-4 pb-4 d-flex gap-2"><button id="save-milk-entry" class="btn btn-primary btn-lg" type="submit">Save on this device</button><a class="btn btn-outline-secondary btn-lg" href="/MilkCollections/OfflineQueue">Offline queue</a><a class="btn btn-link" href="/Account/Login">Sign in online</a></div>
+  </form></div>
+  <section id="offline-queue-area" class="card border-0 shadow-sm" hidden>
+    <div id="milk-queue" data-details-url="/MilkCollections/Details" class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">This device queue</h2><button id="retry-all" class="btn btn-sm btn-outline-success" type="button">Retry pending</button></div>
+      <div id="milk-queue-message" class="alert alert-info" hidden></div>
+      <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Shift</th><th>Milk</th><th>Litres</th><th>Sync status</th><th>Message</th><th>Actions</th></tr></thead><tbody id="milk-queue-body"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script>
+if (location.pathname.toLowerCase().includes('offlinequeue')) {
+  document.getElementById('offline-entry-area').hidden = true;
+  document.getElementById('offline-queue-area').hidden = false;
+}
+</script>
+<script src="/js/milk-offline.js"></script><script src="/js/milk-collection-entry.js"></script><script src="/js/milk-queue.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+@model IReadOnlyList<PermissionChangeView>
+@{
+    ViewData["Title"] = "Permission change requests";
+}
+<div class="page-heading"><div><div class="eyebrow">SECURITY</div><h1>Permission change requests</h1><p class="muted">Every decision is recorded with the reviewer and reason.</p></div><div class="d-flex gap-2"><a class="btn btn-outline-secondary" asp-action="Permissions">Permissions</a><a class="btn btn-outline-secondary" asp-action="Index">Security home</a></div></div>
+<div class="panel p-3 mb-3"><a asp-action="PermissionChanges" asp-route-pendingOnly="true" class="btn btn-sm btn-outline-primary">Pending only</a><a asp-action="PermissionChanges" class="btn btn-sm btn-link">All requests</a></div>
+<div class="panel p-3"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Requested</th><th>Change</th><th>Effect / scope</th><th>Requester</th><th>State / review</th></tr></thead><tbody>
+@foreach(var item in Model){<tr><td>@item.RequestedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")<div class="small muted">@item.Id</div></td><td><strong>@item.PermissionCode</strong><div class="small">@item.ChangeType · @(item.RoleName ?? item.TargetUserId)</div><div class="small muted">@item.Reason</div></td><td>@item.Effect · @item.ScopeType @(item.ScopeId?.ToString())</td><td>@item.RequestedByUserId</td><td><span class="badge text-bg-light">@item.State</span>@if(item.State==PermissionChangeState.Pending){<form asp-action="ReviewPermissionChange" method="post" class="d-flex flex-wrap gap-2 mt-2"><input type="hidden" name="id" value="@item.Id" /><input class="form-control form-control-sm" name="reason" placeholder="Review reason" required minlength="5" maxlength="1000" /><button class="btn btn-sm btn-success" name="approve" value="true">Approve</button><button class="btn btn-sm btn-outline-danger" name="approve" value="false">Reject</button></form>}else if(item.ReviewReason is not null){<div class="small muted">@item.ReviewReason</div>}</td></tr>}
+@if(Model.Count==0){<tr><td colspan="5" class="text-center muted py-4">No permission requests.</td></tr>}
+</tbody></table></div></div>

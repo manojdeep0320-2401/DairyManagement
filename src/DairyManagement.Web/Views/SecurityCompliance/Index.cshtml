@@ -1,0 +1,32 @@
+@model SecurityDashboardViewModel
+@{
+    ViewData["Title"] = "Security & compliance";
+}
+<section class="page-heading">
+    <div><div class="eyebrow">ADMINISTRATION · MODULE 19</div><h1>Security &amp; compliance</h1><p class="muted">Permission reviews, audit activity, recovery evidence and compliance controls for this dairy.</p></div>
+</section>
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3"><a class="text-decoration-none" asp-action="Events"><div class="panel p-4 h-100"><div class="eyebrow">OPEN SECURITY ALERTS</div><div class="display-6 fw-semibold">@Model.OpenAlertCount</div><span class="muted">Review alerts</span></div></a></div>
+    <div class="col-md-6 col-xl-3"><a class="text-decoration-none" asp-action="Approvals"><div class="panel p-4 h-100"><div class="eyebrow">PENDING APPROVALS</div><div class="display-6 fw-semibold">@Model.PendingApprovalCount</div><span class="muted">Open approval inbox</span></div></a></div>
+    <div class="col-md-6 col-xl-3"><a class="text-decoration-none" asp-action="Compliance"><div class="panel p-4 h-100"><div class="eyebrow">OPEN FINDINGS</div><div class="display-6 fw-semibold">@Model.OpenFindingCount</div><span class="muted">Track remediation</span></div></a></div>
+    <div class="col-md-6 col-xl-3"><a class="text-decoration-none" asp-action="Audit"><div class="panel p-4 h-100"><div class="eyebrow">AUDIT EVENTS · 7 DAYS</div><div class="display-6 fw-semibold">@Model.RecentAuditCount</div><span class="muted">Explore audit history</span></div></a></div>
+</div>
+<div class="panel p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div><div class="eyebrow">BACKUP MONITORING</div><h2 class="h4 mt-2 mb-1">@Model.BackupStatus.ProviderCode</h2><p class="muted mb-0">Latest status: @(Model.BackupStatus.LatestOutcome?.ToString() ?? "No provider records")</p></div>
+        <a class="btn btn-outline-primary" asp-action="Backups">Review backups and restore tests</a>
+    </div>
+    <hr />
+    <div class="row g-3"><div class="col-md-4"><small class="muted">Last successful backup</small><div class="fw-semibold">@(Model.BackupStatus.LastSucceededAtUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "Not reported")</div></div>
+        <div class="col-md-4"><small class="muted">Recent failed jobs · 30 days</small><div class="fw-semibold">@Model.BackupStatus.RecentFailures</div></div>
+        <div class="col-md-4"><small class="muted">Latest provider update</small><div class="fw-semibold">@(Model.BackupStatus.LastReceivedAtUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "Not reported")</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="Permissions">Roles &amp; permissions</a></div>
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="PermissionChanges">Permission requests</a></div>
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="Approvals">Approval policies &amp; inbox</a></div>
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="Events">Security events &amp; alerts</a></div>
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="Compliance">Controls &amp; evidence</a></div>
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="Retention">Retention &amp; legal holds</a></div>
+    <div class="col-md-4"><a class="btn btn-light border w-100 py-3" asp-action="SupportAccess">Platform support access</a></div>
+</div>

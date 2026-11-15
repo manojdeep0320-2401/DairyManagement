@@ -1,0 +1,21 @@
+@model DairyManagement.Core.Contracts.FarmerAdvancePage
+@using DairyManagement.Core.Contracts
+@using DairyManagement.Core.Entities
+@{
+    ViewData["Title"] = "Farmer advances";
+    var summary = (FarmerAdvanceDashboardSummary)ViewBag.Dashboard;
+}
+<div class="page-heading"><div><div class="eyebrow">FARMER FINANCE</div><h1>Advances &amp; recoveries</h1><p class="muted">Interest-free principal tracking with approved disbursements and fixed settlement-cycle deductions.</p></div><div class="d-flex gap-2"><a class="btn btn-outline-primary" asp-action="Reports">Advance reports</a><a class="btn btn-outline-secondary" asp-action="ReviewQueue">Repayment reversal queue</a></div></div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="panel p-3 h-100"><div class="small text-muted">Total disbursed</div><div class="fs-4 fw-semibold">₹@summary.TotalDisbursed.ToString("N2")</div></div></div>
+    <div class="col-6 col-xl-3"><div class="panel p-3 h-100"><div class="small text-muted">Total recovered</div><div class="fs-4 fw-semibold">₹@summary.TotalRecovered.ToString("N2")</div></div></div>
+    <div class="col-6 col-xl-3"><div class="panel p-3 h-100"><div class="small text-muted">Outstanding principal</div><div class="fs-4 fw-semibold text-warning">₹@summary.TotalOutstanding.ToString("N2")</div></div></div>
+    <div class="col-6 col-xl-3"><div class="panel p-3 h-100"><div class="small text-muted">Active · overdue</div><div class="fs-4 fw-semibold">@summary.ActiveAdvanceCount <span class="text-muted fs-6">· @summary.OverdueAdvanceCount</span></div></div></div>
+    <div class="col-6 col-xl-3"><div class="panel p-3 h-100"><div class="small text-muted">Missed scheduled amount</div><div class="fs-4 fw-semibold text-danger">₹@summary.OverdueAmount.ToString("N2")</div></div></div>
+    <div class="col-6 col-xl-3"><div class="panel p-3 h-100"><div class="small text-muted">Next cycle recovery plan</div><div class="fs-4 fw-semibold">₹@summary.UpcomingRecoveryAmount.ToString("N2")</div></div></div>
+</div>
+<div class="panel p-3 mb-3"><form method="get" class="row g-2 align-items-end"><input type="hidden" name="farmerId" value="@ViewBag.FarmerId"/><div class="col-md-5"><label class="form-label">Farmer or advance number</label><input class="form-control" name="search" value="@ViewBag.Search" maxlength="100"/></div><div class="col-md-4"><label class="form-label">Status</label><select class="form-select" name="status"><option value="">All statuses</option>@foreach (var status in Enum.GetValues<FarmerAdvanceStatus>()) { <option value="@((int)status)" selected="@(ViewBag.Status is FarmerAdvanceStatus selected && selected == status)">@status</option> }</select></div><div class="col-md-3 d-flex gap-2"><button class="btn btn-primary">Apply</button><a class="btn btn-outline-secondary" asp-action="Index">Clear</a></div></form></div>
+<div class="panel table-panel"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Advance</th><th>Farmer</th><th>Type</th><th>Requested</th><th>Approved</th><th>Disbursed</th><th>Recovered</th><th>Outstanding</th><th>Status</th><th></th></tr></thead><tbody>
+@if (Model.Items.Count == 0) { <tr><td colspan="10" class="empty-table">No advance requests match this filter.</td></tr> }
+@foreach (var item in Model.Items) { <tr><td><a asp-action="Details" asp-route-id="@item.Id"><strong>@item.AdvanceNumber</strong></a><div class="small text-muted">@item.RequestDate.ToString("dd MMM yyyy")</div></td><td>@item.FarmerCode · @item.FarmerName</td><td>@item.AdvanceTypeCode</td><td>₹@item.RequestedAmount.ToString("N2")</td><td>@(item.ApprovedAmount.HasValue ? $"₹{item.ApprovedAmount.Value:N2}" : "—")</td><td>₹@item.TotalDisbursed.ToString("N2")</td><td>₹@item.TotalRecovered.ToString("N2")</td><td class="fw-semibold">₹@item.OutstandingAmount.ToString("N2")</td><td><span class="badge text-bg-light">@item.Status</span></td><td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Open</a></td></tr> }
+</tbody></table></div><div class="table-footer"><span>@Model.TotalCount records · page @Model.Page</span><div class="small text-muted">Balances are calculated from immutable postings.</div></div></div>

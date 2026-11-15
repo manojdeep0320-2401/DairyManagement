@@ -1,0 +1,15 @@
+@model FarmerPortalOtpViewModel
+@{ ViewData["Title"] = "Verify mobile"; }
+<div class="auth-card">
+    <a class="brand auth-brand" asp-controller="FarmerPortal" asp-action="Login"><span class="brand-mark">D</span><span>DairyFlow<small>FARMER PORTAL</small></span></a>
+    <div class="eyebrow">MOBILE VERIFICATION</div><h1>Enter the 6-digit code</h1>
+    <p class="muted">@TempData["OtpStatus"]</p>
+    <form asp-action="VerifyOtp" method="post" class="mt-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <input asp-for="ChallengeToken" type="hidden" />
+        <div class="mb-3"><label asp-for="Code" class="form-label">Verification code</label><input asp-for="Code" class="form-control form-control-lg" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></div>
+        <button class="btn btn-primary btn-lg w-100">Verify and continue</button>
+    </form>
+    <div class="auth-foot">Code expires in 5 minutes and can be used once.</div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

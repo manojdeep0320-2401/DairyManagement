@@ -1,0 +1,7 @@
+@model FarmerPortalPage<FarmerPortalSettlementListItem>
+@{ ViewData["Title"] = "Settlement history"; }
+<div class="page-heading"><div><div class="eyebrow">TEN-DAY CYCLES</div><h1>Settlement history</h1><p class="muted">Finalized amounts come from the saved dairy settlement snapshot.</p></div></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Period</th><th>Status</th><th>Gross milk</th><th>Advance</th><th>Feed credit</th><th>Addenda</th><th>Net payable</th><th>Paid</th><th>Pending bank</th><th>Outstanding</th><th></th></tr></thead><tbody>
+@foreach (var x in Model.Items) { <tr><td>@x.CycleStartDate.ToString("dd MMM") – @x.CycleEndDate.ToString("dd MMM yyyy")</td><td>@x.Status</td><td>INR @x.GrossMilkAmount.ToString("N2")</td><td>@x.AdvanceRecoveryAmount.ToString("N2")</td><td>@x.FeedCreditRecoveryAmount.ToString("N2")</td><td>@x.ApprovedAddendumAmount.ToString("N2")</td><td><strong>INR @x.NetPayable.ToString("N2")</strong></td><td>@x.ConfirmedPaid.ToString("N2")</td><td>@x.PendingBankPayment.ToString("N2")</td><td>@x.Outstanding.ToString("N2")</td><td><a asp-action="Settlement" asp-route-id="@x.Id">Details</a></td></tr> }
+@if (Model.Items.Count == 0) { <tr><td colspan="11" class="text-center muted py-4">No settlements found.</td></tr> }
+</tbody></table></div></div>

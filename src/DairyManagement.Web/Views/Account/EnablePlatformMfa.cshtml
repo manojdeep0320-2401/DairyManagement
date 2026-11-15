@@ -1,0 +1,16 @@
+@model DairyManagement.Web.ViewModels.PlatformMfaSetupViewModel
+@{ ViewData["Title"] = "Set up platform MFA"; }
+<div class="auth-card auth-card-wide">
+    <div class="eyebrow">REQUIRED FOR PLATFORM ADMINISTRATORS</div><h1>Secure your platform account</h1>
+    <p class="muted">Add this account to an authenticator app (for example, Microsoft Authenticator or Google Authenticator). Enter the secret manually if QR scanning is unavailable.</p>
+    <div class="alert alert-light border"><strong>Account key</strong><br /><code class="fs-5 user-select-all">@Model.AuthenticatorKey</code></div>
+    <details class="mb-3"><summary>Show setup link</summary><code class="small user-select-all">@Model.AuthenticatorUri</code></details>
+    <form asp-action="EnablePlatformMfa" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <label asp-for="Code" class="form-label">Authenticator code</label>
+        <input asp-for="Code" class="form-control form-control-lg" autocomplete="one-time-code" inputmode="numeric" />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+        <button class="btn btn-primary btn-lg w-100 mt-4">Enable MFA</button>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

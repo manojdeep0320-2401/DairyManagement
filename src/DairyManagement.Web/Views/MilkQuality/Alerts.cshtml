@@ -1,0 +1,11 @@
+@model IReadOnlyList<DairyManagement.Core.Contracts.MilkQualityAlertDetails>
+@{ ViewData["Title"] = "Milk quality alerts"; }
+<div class="page-header"><div><div class="eyebrow">QUALITY OPERATIONS</div><h1>Quality alerts</h1><p class="text-secondary">Current exceptions are derived from versioned standards and audited samples, tests, and decisions. Positive assays require manual review.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Back to quality queue</a></div>
+<form method="get" class="row g-2 mb-3"><div class="col-sm-4"><label class="form-label">From</label><input class="form-control" type="date" name="from" value="@(Context.Request.Query["from"])" /></div><div class="col-sm-4"><label class="form-label">To</label><input class="form-control" type="date" name="to" value="@(Context.Request.Query["to"])" /></div><div class="col-sm-2 d-flex align-items-end"><button class="btn btn-primary w-100">Filter</button></div></form>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Alert</th><th>Farmer</th><th>Date</th><th>Details</th><th>Detected</th><th></th></tr></thead><tbody>
+@if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-5">No quality alerts for this date range.</td></tr> }
+@foreach (var alert in Model)
+{
+    <tr><td><span class="badge text-bg-@(alert.Type == DairyManagement.Core.Contracts.MilkQualityAlertType.PositiveAdulteration || alert.Type == DairyManagement.Core.Contracts.MilkQualityAlertType.RejectedQuantity ? "danger" : "warning")">@alert.Type</span></td><td>@alert.FarmerName <small class="d-block text-muted">@alert.FarmerCode</small></td><td>@alert.CollectionDate.ToString("dd MMM yyyy")</td><td>@alert.Summary</td><td>@alert.DetectedAtUtc.ToLocalTime().ToString("g")</td><td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@alert.CollectionId">Review</a></td></tr>
+}
+</tbody></table></div></div>

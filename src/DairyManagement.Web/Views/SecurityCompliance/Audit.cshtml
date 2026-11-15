@@ -1,0 +1,13 @@
+@model AuditEventPage
+@{
+    ViewData["Title"] = "Audit explorer";
+}
+<div class="page-heading"><div><div class="eyebrow">AUDIT</div><h1>Audit log explorer</h1><p class="muted">Append-only central events. Personal and secret fields are excluded from this view.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Security home</a></div>
+@{ var integrity = (AuditIntegrityStatus)ViewBag.Integrity; }
+<div class="alert @(integrity.IsValid ? "alert-success" : "alert-danger")"><strong>Audit integrity:</strong> @integrity.Message <span class="small">(@integrity.CheckedEventCount events checked)</span></div>
+<div class="panel p-3 mb-3"><form method="get" class="row g-2 align-items-end"><div class="col-md-3"><label class="form-label">Module</label><input class="form-control" name="moduleCode" value="@ViewBag.ModuleCode" /></div><div class="col-md-3"><label class="form-label">Action</label><input class="form-control" name="action" value="@ViewBag.Action" /></div><div class="col-md-2"><label class="form-label">From</label><input class="form-control" type="date" name="fromUtc" value="@ViewBag.FromUtc" /></div><div class="col-md-2"><label class="form-label">To</label><input class="form-control" type="date" name="toUtc" value="@ViewBag.ToUtc" /></div><div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div></form>
+<form asp-action="ExportAudit" method="post" class="mt-2"><input type="hidden" name="moduleCode" value="@ViewBag.ModuleCode" /><input type="hidden" name="action" value="@ViewBag.Action" /><button class="btn btn-sm btn-outline-success">Export filtered JSON</button></form></div>
+<div class="panel p-3"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Time</th><th>Module / action</th><th>Actor</th><th>Entity</th><th>Result</th><th></th></tr></thead><tbody>
+@foreach(var e in Model.Items){<tr><td>@e.OccurredAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</td><td>@e.ModuleCode<div class="small muted">@e.Action</div></td><td>@e.ActorUserId</td><td>@e.EntityType<div class="small muted">@e.EntityId</div></td><td>@e.Outcome</td><td><a asp-action="AuditEvent" asp-route-id="@e.Id">Details</a></td></tr>}
+@if(Model.Items.Count==0){<tr><td colspan="6" class="text-center muted py-4">No matching events.</td></tr>}
+</tbody></table></div><div class="small muted">Showing @Model.Items.Count of @Model.TotalCount events · page @Model.Page</div></div>

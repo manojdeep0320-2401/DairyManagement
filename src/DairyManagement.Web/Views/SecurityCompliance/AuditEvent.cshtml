@@ -1,0 +1,6 @@
+@model AuditEventView
+@{
+    ViewData["Title"] = "Audit event details";
+}
+<div class="page-heading"><div><div class="eyebrow">AUDIT EVENT</div><h1>@Model.Action</h1><p class="muted">@Model.OccurredAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</p></div><a class="btn btn-outline-secondary" asp-action="Audit">Back to audit</a></div>
+<div class="panel p-4"><dl class="row"><dt class="col-sm-3">Event ID</dt><dd class="col-sm-9">@Model.Id</dd><dt class="col-sm-3">Tenant</dt><dd class="col-sm-9">@Model.TenantId</dd><dt class="col-sm-3">Actor</dt><dd class="col-sm-9">@Model.ActorUserId (@Model.ActorType)</dd><dt class="col-sm-3">Module / entity</dt><dd class="col-sm-9">@Model.ModuleCode · @Model.EntityType · @Model.EntityId</dd><dt class="col-sm-3">Outcome</dt><dd class="col-sm-9">@Model.Outcome</dd><dt class="col-sm-3">Correlation</dt><dd class="col-sm-9">@Model.CorrelationId</dd><dt class="col-sm-3">Safe details</dt><dd class="col-sm-9"><pre class="mb-0">@Model.SafeDetailsJson</pre></dd></dl></div>

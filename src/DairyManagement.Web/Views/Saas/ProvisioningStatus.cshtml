@@ -1,0 +1,38 @@
+@model DairyManagement.Core.Contracts.TenantProvisioningStatusItem
+@using DairyManagement.Core.Entities
+@{
+    ViewData["Title"] = "Dairy registration status";
+    var approved = Model.Status == TenantProvisioningStatus.ApprovedToProvision;
+}
+<div class="container py-4" style="max-width:720px">
+    <h1 class="h3">Dairy registration status</h1>
+    @if (approved)
+    {
+        <div class="alert alert-success">Your contacts are verified and the platform team approved your dairy. Finish setting your owner password to create the workspace.</div>
+        <a asp-action="FinishSignup" asp-route-id="@Model.RequestId" class="btn btn-success">Finish owner setup</a>
+    }
+    else if (Model.Status == TenantProvisioningStatus.ReadyToProvision)
+    {
+        <div class="alert alert-info">Both contacts are verified. Your registration is waiting for platform review. You can return here later to check the decision.</div>
+    }
+    else if (Model.Status == TenantProvisioningStatus.Rejected)
+    {
+        <div class="alert alert-danger">The platform team did not approve this registration. Reason: @(Model.ReviewReason ?? "No reason was provided.")</div>
+    }
+    else if (Model.Status == TenantProvisioningStatus.Provisioned)
+    {
+        <div class="alert alert-success">Your dairy workspace has already been created. You can sign in from the login page.</div>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-success">Go to login</a>
+    }
+    else if (Model.Status == TenantProvisioningStatus.Expired)
+    {
+        <div class="alert alert-warning">This verification request expired. Start a new dairy registration.</div>
+        <a asp-action="Register" class="btn btn-outline-success">Register again</a>
+    }
+    else
+    {
+        <div class="alert alert-warning">Verify both your email address and mobile number before the request expires. The platform team can review the registration after both checks are complete.</div>
+        <p class="text-muted">Request status: @Model.Status. Verification expires at @Model.VerificationExpiresAtUtc.ToLocalTime().</p>
+    }
+    <p class="small text-muted mt-3">Request ID: @Model.RequestId</p>
+</div>

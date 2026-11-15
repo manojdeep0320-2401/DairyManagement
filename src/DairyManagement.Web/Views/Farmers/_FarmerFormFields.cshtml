@@ -1,0 +1,15 @@
+@model DairyManagement.Web.ViewModels.FarmerFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6"><label asp-for="FullName" class="form-label">Farmer name</label><input asp-for="FullName" class="form-control" autocomplete="name" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="FatherName" class="form-label">Father’s name</label><input asp-for="FatherName" class="form-control" /><span asp-validation-for="FatherName" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="MobileNumber" class="form-label">Mobile number</label><input asp-for="MobileNumber" class="form-control" type="tel" autocomplete="tel" placeholder="9876543210 or +91 9876543210" /><div class="form-text">Enter a valid Indian mobile number. It is saved in normalized format.</div><span asp-validation-for="MobileNumber" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="AlternateMobileNumber" class="form-label">Alternate mobile number</label><input asp-for="AlternateMobileNumber" class="form-control" type="tel" /><span asp-validation-for="AlternateMobileNumber" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="Village" class="form-label">Village</label><input asp-for="Village" class="form-control" /><span asp-validation-for="Village" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="District" class="form-label">District</label><input asp-for="District" class="form-control" /><span asp-validation-for="District" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="State" class="form-label">State</label><input asp-for="State" class="form-control" /><span asp-validation-for="State" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="Pincode" class="form-label">PIN code</label><input asp-for="Pincode" class="form-control" inputmode="numeric" maxlength="6" /><span asp-validation-for="Pincode" class="text-danger small"></span></div>
+    <div class="col-md-6"><label asp-for="RegistrationDate" class="form-label">Registration date</label><input asp-for="RegistrationDate" class="form-control" type="date" /><span asp-validation-for="RegistrationDate" class="text-danger small"></span></div>
+    <div class="col-12"><label asp-for="Address" class="form-label">Address</label><textarea asp-for="Address" class="form-control" rows="2"></textarea><span asp-validation-for="Address" class="text-danger small"></span></div>
+    <div class="col-12"><label asp-for="Remarks" class="form-label">Remarks</label><textarea asp-for="Remarks" class="form-control" rows="3" maxlength="1000"></textarea><span asp-validation-for="Remarks" class="text-danger small"></span></div>
+</div>

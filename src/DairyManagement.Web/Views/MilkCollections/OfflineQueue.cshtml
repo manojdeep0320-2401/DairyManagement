@@ -1,0 +1,19 @@
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Offline sync queue";
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div><div class="eyebrow">ON THIS DEVICE</div><h1 class="page-title mb-1">Offline collection queue</h1><p class="text-muted mb-0">Entries sync in the foreground when this page is open and internet is available.</p></div>
+    <a class="btn btn-primary" asp-action="Entry">New collection</a>
+</div>
+<div id="milk-queue" data-user-id="@User.FindFirstValue(ClaimTypes.NameIdentifier)" data-tenant-id="@User.FindFirstValue("tenantid")" data-details-url="@Url.Action("Details")" class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="alert alert-info">Farmer cache expires after 8 hours and is cleared on sign out. Unsynced entries stay tied to this account so another signed-in user cannot see them.</div>
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Stored entries</h2><button id="retry-all" class="btn btn-sm btn-outline-success" type="button">Retry pending</button></div>
+        <div id="milk-queue-message" class="alert alert-info" hidden></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Shift</th><th>Milk</th><th>Litres</th><th>Sync status</th><th>Message</th><th>Actions</th></tr></thead><tbody id="milk-queue-body"><tr><td colspan="7" class="text-muted">Loading device queue…</td></tr></tbody></table></div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/milk-queue.js" asp-append-version="true"></script>
+}

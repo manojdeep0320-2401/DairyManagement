@@ -1,0 +1,23 @@
+@model DairyManagement.Web.ViewModels.ChillingCentreEditViewModel
+@{
+    var isCreate = Model.Id == Guid.Empty;
+    ViewData["Title"] = isCreate ? "Add chilling centre" : "Edit chilling centre";
+}
+<div class="mb-4"><div class="eyebrow">MILK STORAGE</div><h1 class="page-title mb-1">@(isCreate ? "Add chilling centre" : "Edit chilling centre")</h1><p class="text-muted mb-0">Centre codes are unique within each dairy. Deactivate centres to retain their history.</p></div>
+<form asp-action="@(isCreate ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    @if (!isCreate) { <input asp-for="ExpectedRowVersion" type="hidden" /><input asp-for="CentreCode" type="hidden" /> }
+    <div class="row g-3">
+        @if (isCreate) { <div class="col-md-4"><label asp-for="CentreCode" class="form-label">Centre code</label><input asp-for="CentreCode" class="form-control" placeholder="e.g. CC-NORTH" /><span asp-validation-for="CentreCode" class="text-danger"></span></div> }
+        <div class="col-md-8"><label asp-for="CentreName" class="form-label">Centre name</label><input asp-for="CentreName" class="form-control" /><span asp-validation-for="CentreName" class="text-danger"></span></div>
+        <div class="col-12"><label asp-for="Address" class="form-label">Address</label><input asp-for="Address" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Village" class="form-label">Village</label><input asp-for="Village" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="District" class="form-label">District</label><input asp-for="District" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="State" class="form-label">State</label><input asp-for="State" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Latitude" class="form-label">Latitude (optional)</label><input asp-for="Latitude" class="form-control" type="number" step="0.000001" /><span asp-validation-for="Latitude" class="text-danger"></span></div>
+        <div class="col-md-4"><label asp-for="Longitude" class="form-label">Longitude (optional)</label><input asp-for="Longitude" class="form-control" type="number" step="0.000001" /><span asp-validation-for="Longitude" class="text-danger"></span></div>
+        <div class="col-md-4"><label asp-for="ContactNumber" class="form-label">Contact number</label><input asp-for="ContactNumber" class="form-control" /></div>
+        @if (!isCreate) { <div class="col-12 form-check ms-2"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Centre is active</label></div> }
+    </div>
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-success">Save centre</button><a asp-action="@(isCreate ? "Index" : "Details")" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a></div>
+</form>

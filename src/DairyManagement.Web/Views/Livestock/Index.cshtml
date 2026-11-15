@@ -1,0 +1,27 @@
+@model DairyManagement.Web.ViewModels.LivestockDashboardViewModel
+@{
+    ViewData["Title"] = "Livestock dashboard";
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div><div class="eyebrow">LIVESTOCK</div><h1 class="page-title mb-1">Animal health &amp; livestock</h1><p class="text-muted mb-0">Animal records, veterinary care and milk safety in one place.</p></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-secondary" asp-action="Breeds">Breed master</a><a class="btn btn-outline-primary" asp-action="Animals">Animal master</a><a class="btn btn-primary" asp-action="Create">+ Register animal</a></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted">ACTIVE ANIMALS</div><div class="fs-3 fw-bold">@Model.Summary.ActiveAnimals</div><div class="small">@Model.Summary.Cows cows · @Model.Summary.Buffaloes buffaloes</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted">VACCINATION</div><div class="fs-3 fw-bold">@Model.Summary.VaccinationsDue</div><div class="small">@Model.Summary.VaccinationsOverdue overdue</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted">TREATMENT</div><div class="fs-3 fw-bold">@Model.Summary.ActiveTreatments</div><div class="small">active treatment records</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted">MILK SAFETY</div><div class="fs-3 fw-bold">@Model.Summary.ActiveMilkWithdrawals</div><div class="small">withdrawal restrictions not cleared</div></div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-xl-7"><div class="card border-0 shadow-sm"><div class="card-header bg-white d-flex justify-content-between"><strong>Animals</strong><a asp-action="Animals">View all</a></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Tag</th><th>Farmer</th><th>Species</th><th>Breed</th><th></th></tr></thead><tbody>
+    @foreach (var animal in Model.Animals.Items) { <tr><td><a asp-action="Details" asp-route-id="@animal.Id">@animal.AnimalTagNumber</a></td><td>@animal.FarmerName <span class="text-muted">· @animal.FarmerCode</span></td><td>@animal.Species</td><td>@(animal.BreedName ?? "—")</td><td>@animal.Status</td></tr> }
+    @if (Model.Animals.Items.Count == 0) { <tr><td colspan="5" class="text-center text-muted p-4">No animals registered yet.</td></tr> }
+    </tbody></table></div></div></div>
+    <div class="col-xl-5"><div class="card border-0 shadow-sm"><div class="card-header bg-white d-flex justify-content-between"><strong>Health reminders</strong><a asp-action="Alerts">View alerts</a></div><div class="list-group list-group-flush">
+    @foreach (var alert in Model.Alerts) { <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@alert.AnimalId"><div class="d-flex justify-content-between"><strong>@alert.Title</strong><span class="small text-muted">@alert.DueDate</span></div><div>@alert.AnimalTagNumber · @alert.Description</div></a> }
+    @if (Model.Alerts.Count == 0) { <div class="list-group-item text-muted p-4">No open livestock alerts.</div> }
+    </div></div></div>
+</div>
+<div class="row g-2 mt-4">
+    <div class="col"><a class="btn btn-outline-secondary w-100" asp-action="Health">Health records</a></div><div class="col"><a class="btn btn-outline-secondary w-100" asp-action="Vaccinations">Vaccinations</a></div><div class="col"><a class="btn btn-outline-secondary w-100" asp-action="Deworming">Deworming</a></div><div class="col"><a class="btn btn-outline-secondary w-100" asp-action="Treatments">Treatments</a></div><div class="col"><a class="btn btn-outline-secondary w-100" asp-action="Withdrawals">Milk withdrawal</a></div><div class="col"><a class="btn btn-outline-secondary w-100" asp-action="Reports">Reports</a></div>
+</div>

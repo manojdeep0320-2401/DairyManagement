@@ -1,0 +1,37 @@
+@model DairyManagement.Web.ViewModels.TenantQualityConfigurationPageViewModel
+@{ ViewData["Title"] = "Milk quality settings"; }
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div><div class="eyebrow">Module 10 · Quality setup</div><h1 class="h3">Quality testing policy</h1><p class="text-muted mb-0">Testing mandatory hai ya optional, is setting ko effective date ke saath version kiya jata hai.</p></div>
+    <a asp-action="Standards" class="btn btn-outline-primary">Milk quality standards</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <form asp-action="Configuration" method="post" class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5">Schedule a policy version</h2>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input asp-for="ExpectedLatestRowVersion" type="hidden" />
+                <label asp-for="EffectiveFrom" class="form-label">Effective from (dairy business date)</label>
+                <input asp-for="EffectiveFrom" class="form-control" type="date" required />
+                <div class="form-check form-switch mt-4">
+                    <input asp-for="QualityTestingRequired" class="form-check-input" role="switch" />
+                    <label asp-for="QualityTestingRequired" class="form-check-label">Require approved quality testing before settlement</label>
+                </div>
+                <p class="form-text mt-2">Disabled policy mein untested milk existing collection readings ke saath proceed kar sakta hai. Missing test ko pass mark nahi kiya jayega. Held aur rejected milk payable nahi hoga.</p>
+            </div>
+            <div class="card-footer bg-white text-end"><button class="btn btn-primary">Save new version</button></div>
+        </form>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body"><h2 class="h5 mb-0">Policy history</h2></div>
+            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Version</th><th>Effective from</th><th>Testing required</th><th>Saved by</th><th>Created</th></tr></thead><tbody>
+            @foreach (var item in Model.History.OrderByDescending(x => x.VersionNumber))
+            {
+                <tr><td>v@item.VersionNumber @if (item.IsSeededDefault) { <span class="badge text-bg-secondary">Legacy default</span> }</td><td>@(item.EffectiveFrom == DateOnly.MinValue ? "Before first configured version" : item.EffectiveFrom.ToString("dd MMM yyyy"))</td><td><span class="badge @(item.QualityTestingRequired ? "text-bg-primary" : "text-bg-light")">@(item.QualityTestingRequired ? "Required" : "Optional")</span></td><td>@(item.CreatedBy ?? "System")</td><td>@item.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td></tr>
+            }
+            </tbody></table></div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

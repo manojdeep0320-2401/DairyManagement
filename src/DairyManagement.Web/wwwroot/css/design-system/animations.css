@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+    .card, .panel, .feature-card, .side-link, .btn, .dropdown-menu { transition-duration: var(--motion-normal); }
+    .modal.fade .modal-dialog { transition: transform var(--motion-normal) ease-out; }
+    .skeleton { position: relative; overflow: hidden; background: #efedf4; }
+    .skeleton::after { position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: skeleton-shimmer 1.35s infinite; content: ""; }
+    @keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

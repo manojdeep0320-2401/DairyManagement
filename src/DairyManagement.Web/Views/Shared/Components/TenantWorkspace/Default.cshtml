@@ -1,0 +1,5 @@
+@model DairyManagement.Web.ViewComponents.TenantWorkspaceDisplay
+<div class="tenant-context" aria-label="Current dairy workspace">
+    <span class="tenant-context-mark"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg></span>
+    <span class="tenant-context-copy"><strong>@Model.DairyName</strong><small>@Model.TenantCode</small></span>
+</div>

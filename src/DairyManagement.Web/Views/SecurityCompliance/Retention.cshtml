@@ -1,0 +1,33 @@
+@model RetentionAdministrationViewModel
+@{
+    ViewData["Title"] = "Retention & legal holds";
+}
+<div class="page-heading"><div><div class="eyebrow">RECORDS MANAGEMENT</div><h1>Retention &amp; legal holds</h1><p class="muted">Choose retention periods after qualified legal review. Shortening an existing period is blocked in this release.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Security home</a></div>
+<div class="panel p-4 mb-4"><h2 class="h5">Configure a record category</h2><form asp-action="SaveRetentionPolicy" method="post" class="row g-3">
+    <input type="hidden" name="TenantId" />
+    <div class="col-md-3"><label class="form-label">Record category</label><input class="form-control" name="RecordCategory" maxlength="100" placeholder="FinancialTransactions" required /></div>
+    <div class="col-md-2"><label class="form-label">Retain for days</label><input class="form-control" name="RetainForDays" type="number" min="1" max="36500" required /></div>
+    <div class="col-md-2"><label class="form-label">Archive days</label><input class="form-control" name="ArchiveForDays" type="number" min="0" max="36500" value="0" required /></div>
+    <div class="col-md-3"><label class="form-label">Archive destination</label><input class="form-control" name="ArchiveDestinationCode" maxlength="100" value="ExternalArchive" required /></div>
+    <div class="col-md-2"><label class="form-label">Enabled</label><select class="form-select" name="IsEnabled"><option value="true">Yes</option><option value="false">No</option></select></div>
+    <div class="col-12"><label class="form-label">Reason</label><input class="form-control" name="Reason" minlength="5" maxlength="1000" required /></div>
+    <div class="col-12"><button class="btn btn-primary">Save policy</button></div>
+</form></div>
+<div class="panel p-3 mb-4"><h2 class="h5">Configured policies</h2><div class="table-responsive"><table class="table"><thead><tr><th>Category</th><th>Scope</th><th>Retention</th><th>Archive</th><th>State</th><th>Updated</th></tr></thead><tbody>
+@foreach(var p in Model.Policies){<tr><td>@p.RecordCategory</td><td>@(p.TenantId?.ToString()??"Platform")</td><td>@p.RetainForDays days</td><td>@p.ArchiveForDays days · @p.ArchiveDestinationCode</td><td>@(p.IsEnabled?"Enabled":"Disabled")</td><td>@p.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</td></tr>}
+@if(Model.Policies.Count==0){<tr><td colspan="6" class="muted text-center py-3">No durations configured yet. Review legal and contractual periods before adding values.</td></tr>}</tbody></table></div></div>
+<div class="panel p-4 mb-4"><h2 class="h5">Place a legal or investigation hold</h2><form asp-action="PlaceLegalHold" method="post" class="row g-3">
+    <input type="hidden" name="TenantId" />
+    <div class="col-md-3"><label class="form-label">Record category</label><input class="form-control" name="RecordCategory" maxlength="100" required /></div>
+    <div class="col-md-2"><label class="form-label">Entity type</label><input class="form-control" name="EntityType" maxlength="100" /></div>
+    <div class="col-md-2"><label class="form-label">Entity ID</label><input class="form-control" name="EntityId" maxlength="100" /></div>
+    <div class="col-md-2"><label class="form-label">Hold reference</label><input class="form-control" name="HoldReference" maxlength="100" required /></div>
+    <div class="col-md-3"><label class="form-label">Reason</label><input class="form-control" name="Reason" minlength="5" maxlength="1000" required /></div>
+    <div class="col-12"><button class="btn btn-primary">Place hold</button></div>
+</form></div>
+<div class="panel p-3 mb-4"><h2 class="h5">Legal holds</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Reference</th><th>Record</th><th>Reason</th><th>Placed / released</th><th>Action</th></tr></thead><tbody>
+@foreach(var h in Model.LegalHolds){<tr><td>@h.HoldReference<div class="small muted">@h.Id</div></td><td>@h.RecordCategory · @h.EntityType · @h.EntityId</td><td>@h.Reason</td><td>@h.PlacedAtUtc.ToLocalTime().ToString("dd MMM yyyy") · @(h.ReleasedAtUtc?.ToLocalTime().ToString("dd MMM yyyy")??"Active")</td><td>@if(!h.ReleasedAtUtc.HasValue){<form asp-action="ReleaseLegalHold" method="post" class="d-flex gap-2"><input type="hidden" name="id" value="@h.Id" /><input class="form-control form-control-sm" name="reason" placeholder="Release reason" minlength="5" maxlength="1000" required /><button class="btn btn-sm btn-outline-danger">Release</button></form>}</td></tr>}
+@if(Model.LegalHolds.Count==0){<tr><td colspan="5" class="muted text-center py-3">No legal holds.</td></tr>}</tbody></table></div></div>
+<div class="panel p-3"><h2 class="h5">Retention execution history</h2><p class="small muted">No automatic deletion worker is enabled until legal minimums and category-specific purge adapters are approved.</p><div class="table-responsive"><table class="table"><thead><tr><th>Category</th><th>Started</th><th>Outcome</th><th>Archived</th><th>Deleted</th><th>Held</th><th>Error</th></tr></thead><tbody>
+@foreach(var e in Model.Executions){<tr><td>@e.RecordCategory</td><td>@e.StartedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td><td>@e.Outcome</td><td>@e.ArchivedCount</td><td>@e.DeletedCount</td><td>@e.HeldCount</td><td>@e.ErrorCode</td></tr>}
+@if(Model.Executions.Count==0){<tr><td colspan="7" class="muted text-center py-3">No retention executions.</td></tr>}</tbody></table></div></div>

@@ -1,0 +1,53 @@
+@model DairyManagement.Core.Contracts.FarmerLedgerPage
+@using DairyManagement.Core.Entities
+@using DairyManagement.Core.Security
+@{
+    ViewData["Title"] = "Farmer ledger";
+    var from = ViewBag.From as DateOnly?;
+    var to = ViewBag.To as DateOnly?;
+    var entryType = ViewBag.EntryType as FarmerLedgerEntryType?;
+}
+<div class="page-heading">
+    <div><div class="eyebrow">FARMER FINANCE</div><h1>@Model.FarmerName</h1><p class="muted">Ledger · @Model.FarmerCode</p></div>
+    <div class="d-flex gap-2"><a asp-controller="Farmers" asp-action="Details" asp-route-id="@Model.FarmerId" class="btn btn-outline-secondary">Farmer profile</a></div>
+</div>
+@if (TempData["Status"] is string status) { <div class="alert alert-success">@status</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="card border-0 shadow-sm mb-4"><div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div><div class="text-muted small">CURRENT BALANCE</div><div class="display-6 fw-semibold">₹@Model.CurrentBalance.ToString("N2")</div><div class="text-muted">Positive balance means the dairy owes this farmer.</div></div>
+    <div class="text-end"><div class="text-muted small">GO-LIVE BALANCE</div><div class="fw-semibold">@(Model.HasOpeningBalance ? "Recorded" : "Not recorded")</div><div class="text-muted">Old collections were not imported as unpaid.</div></div>
+</div></div>
+@if (User.IsInRole(DairyRoles.Owner) && !Model.HasOpeningBalance)
+{
+    <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white"><strong>Enter verified go-live balance</strong></div><div class="card-body">
+        <p class="text-muted">Enter the net amount confirmed with this farmer. Use a positive amount when the dairy owes the farmer; use a negative amount when the farmer owes the dairy. This can be recorded only once.</p>
+        <form asp-action="SetOpeningBalance" method="post" class="row g-3 align-items-end">
+            <input type="hidden" name="farmerId" value="@Model.FarmerId" />
+            <div class="col-md-3"><label class="form-label" for="SignedAmount">Signed amount (₹)</label><input class="form-control" type="number" step="0.01" name="SignedAmount" id="SignedAmount" value="0.00" required /></div>
+            <div class="col-md-3"><label class="form-label" for="EffectiveDate">Effective date</label><input class="form-control" type="date" name="EffectiveDate" id="EffectiveDate" required /></div>
+            <div class="col-md-4"><label class="form-label" for="Reason">Verification note</label><input class="form-control" maxlength="500" minlength="5" name="Reason" id="Reason" placeholder="Verified with farmer; reference details" required /></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Record balance</button></div>
+        </form>
+    </div></div>
+}
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+        <input type="hidden" name="farmerId" value="@Model.FarmerId" />
+        <div class="col-md-3"><label class="form-label" for="from">From</label><input class="form-control" type="date" id="from" name="from" value="@(from?.ToString("yyyy-MM-dd"))" /></div>
+        <div class="col-md-3"><label class="form-label" for="to">To</label><input class="form-control" type="date" id="to" name="to" value="@(to?.ToString("yyyy-MM-dd"))" /></div>
+        <div class="col-md-4"><label class="form-label" for="entryType">Entry type</label><select class="form-select" id="entryType" name="entryType"><option value="">All entries</option>@foreach (var value in Enum.GetValues<FarmerLedgerEntryType>()) { <option value="@value" selected="@(entryType == value ? "selected" : null)">@value</option> }</select></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+    </form>
+</div></div>
+<div class="card border-0 shadow-sm"><div class="card-header bg-white d-flex justify-content-between"><strong>Ledger entries</strong><span class="text-muted">@Model.TotalCount entries</span></div><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Date</th><th>Entry</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th class="text-end">Balance</th></tr></thead><tbody>
+    @if (Model.Entries.Count == 0) { <tr><td colspan="6" class="text-muted p-4">No ledger entries match this filter.</td></tr> }
+    @foreach (var row in Model.Entries) { <tr><td>@row.EntryDate.ToString("dd MMM yyyy")<div class="small text-muted">@row.PostedAtUtc.ToLocalTime().ToString("g")</div></td><td>@row.EntryType</td><td>@row.Description
+        @if (!string.IsNullOrWhiteSpace(row.Reason)) { <div class="small text-muted">@row.Reason</div> }
+    </td><td class="text-end">@(row.DebitAmount == 0 ? "—" : $"₹{row.DebitAmount:N2}")</td><td class="text-end">@(row.CreditAmount == 0 ? "—" : $"₹{row.CreditAmount:N2}")</td><td class="text-end fw-semibold">₹@row.BalanceAfter.ToString("N2")</td></tr> }
+    </tbody></table></div>
+    @if (Model.TotalCount > Model.PageSize) { <div class="card-footer bg-white d-flex justify-content-between align-items-center"><span>Page @Model.Page</span><div class="d-flex gap-2">@if (Model.Page > 1) { <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-farmerId="@Model.FarmerId" asp-route-from="@from" asp-route-to="@to" asp-route-entryType="@entryType" asp-route-page="@(Model.Page - 1)">Previous</a> }@if (Model.Page * Model.PageSize < Model.TotalCount) { <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-farmerId="@Model.FarmerId" asp-route-from="@from" asp-route-to="@to" asp-route-entryType="@entryType" asp-route-page="@(Model.Page + 1)">Next</a> }</div></div> }
+</div>
+@if (Model.AdvanceRecoveryMemos is { Count: > 0 }) {
+<div class="card border-0 shadow-sm mt-4"><div class="card-header bg-white"><strong>Advance recovery memo activity</strong></div><div class="card-body pb-2"><p class="small text-muted">Settlement deductions are shown for reconciliation. They do not change the ledger balance here because the settlement payment is already recorded net of the deduction.</p></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Date</th><th>Advance ID</th><th>Settlement ID</th><th>Activity</th><th class="text-end">Amount</th></tr></thead><tbody>@foreach (var memo in Model.AdvanceRecoveryMemos) { <tr><td>@memo.RecoveryDate.ToString("dd MMM yyyy")</td><td><code>@memo.FarmerAdvanceId</code></td><td><code>@memo.FarmerSettlementId</code></td><td>@memo.Source</td><td class="text-end @(memo.Source == FarmerAdvanceRecoverySource.Reversal ? "text-danger" : "")">@(memo.Source == FarmerAdvanceRecoverySource.Reversal ? "−" : "")₹@memo.Amount.ToString("N2")</td></tr> }</tbody></table></div></div>
+}

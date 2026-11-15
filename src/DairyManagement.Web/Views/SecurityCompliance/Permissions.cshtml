@@ -1,0 +1,32 @@
+@model IReadOnlyList<PermissionDefinitionView>
+@{
+    ViewData["Title"] = "Roles & permissions";
+    var roles = (IReadOnlyList<TenantRoleView>)ViewBag.Roles;
+    var grants = ((IEnumerable<dynamic>)ViewBag.RoleGrants).ToArray();
+}
+<div class="page-heading"><div><div class="eyebrow">SECURITY</div><h1>Roles &amp; permissions</h1><p class="muted">New role grants and user overrides take effect only after a different Owner approves.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Back to security</a></div>
+<div class="row g-3 mb-4">
+    <div class="col-lg-6"><div class="panel p-4 h-100"><h2 class="h5">Create tenant role</h2><form asp-action="CreateTenantRole" method="post" class="row g-2"><div class="col-md-4"><input class="form-control" name="Code" maxlength="50" placeholder="Role code" required /></div><div class="col-md-4"><input class="form-control" name="DisplayName" maxlength="100" placeholder="Display name" required /></div><div class="col-md-4"><input class="form-control" name="Description" maxlength="500" placeholder="Description" /></div><div class="col-12"><button class="btn btn-outline-primary">Create role</button></div></form></div></div>
+    <div class="col-lg-6"><div class="panel p-4 h-100"><h2 class="h5">Request user role assignment</h2><form asp-action="RequestTenantRoleAssignment" method="post" class="row g-2"><div class="col-md-5"><input class="form-control" name="UserId" maxlength="450" placeholder="Tenant user ID" required /></div><div class="col-md-4"><select class="form-select" name="TenantRoleId" required><option value="">Custom role</option>@foreach(var role in roles.Where(x=>!x.IsBuiltIn && x.IsActive)){<option value="@role.Id">@role.DisplayName</option>}</select></div><div class="col-md-3"><select class="form-select" name="Assign"><option value="true">Assign</option><option value="false">Remove</option></select></div><div class="col-12"><input class="form-control" name="Reason" minlength="5" maxlength="1000" placeholder="Reason for role membership change" required /></div><div class="col-12"><button class="btn btn-outline-primary">Submit for second-owner review</button></div></form></div></div>
+</div>
+<div class="panel p-4 mb-4">
+    <h2 class="h5">Request a permission change</h2>
+    <form asp-action="RequestPermissionChange" method="post" class="row g-3">
+        <div class="col-md-3"><label class="form-label">Change type</label><select class="form-select" name="ChangeType"><option value="RolePermission">Role permission grant or revoke</option><option value="UserOverride">User allow or deny override</option></select></div>
+        <div class="col-md-3"><label class="form-label">Role name</label><select class="form-select" name="RoleName"><option value="">Choose a role</option>@foreach (var role in roles.Where(x=>x.IsActive)){<option value="@role.RoleName">@role.DisplayName</option>}</select></div>
+        <div class="col-md-3"><label class="form-label">Target user ID</label><input class="form-control" name="TargetUserId" maxlength="450" placeholder="For user overrides" /></div>
+        <div class="col-md-3"><label class="form-label">Permission</label><select class="form-select" name="PermissionCode" required>@foreach (var p in Model){<option value="@p.Code">@p.Code — @p.DisplayName</option>}</select></div>
+        <div class="col-md-2"><label class="form-label">Effect</label><select class="form-select" name="Effect"><option value="1">Allow</option><option value="2">Deny / revoke</option></select></div>
+        <div class="col-md-2"><label class="form-label">Scope</label><select class="form-select" name="ScopeType"><option>Tenant</option><option>Centre</option><option>Route</option></select></div>
+        <div class="col-md-3"><label class="form-label">Scope ID</label><input class="form-control" name="ScopeId" placeholder="Leave empty for tenant scope" /></div>
+        <div class="col-md-5"><label class="form-label">Reason</label><input class="form-control" name="Reason" minlength="5" maxlength="1000" required /></div>
+        <div class="col-12"><button class="btn btn-primary">Submit for second Owner review</button><a class="btn btn-link" asp-action="PermissionChanges">View requests</a></div>
+    </form>
+</div>
+<div class="panel p-4">
+    <h2 class="h5 mb-3">Permission catalog and role matrix</h2>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Permission</th><th>Module</th><th>Sensitive</th><th>Existing role grants</th></tr></thead><tbody>
+    @foreach(var p in Model){var assigned = grants.Where(x => x.PermissionCode == p.Code).Select(x => roles.FirstOrDefault(r=>r.RoleName==(string)x.RoleName)?.DisplayName ?? (string)x.RoleName).ToArray();<tr><td><strong>@p.Code</strong><div class="small muted">@p.DisplayName</div></td><td>@p.ModuleCode</td><td>@(p.IsSensitive ? "Yes" : "No")</td><td>@(assigned.Length == 0 ? "No explicit grants" : string.Join(", ", assigned))</td></tr>}
+    </tbody></table></div>
+</div>
+<div class="panel p-3 mt-4"><h2 class="h5">Tenant roles</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Role</th><th>Type</th><th>Permission grants</th><th>Status</th><th></th></tr></thead><tbody>@foreach(var role in roles){<tr><td>@role.DisplayName<div class="small muted">@role.Code</div></td><td>@(role.IsBuiltIn?"Built in":"Tenant scoped")</td><td>@role.PermissionCount</td><td>@(role.IsActive?"Active":"Inactive")</td><td>@if(!role.IsBuiltIn && role.IsActive){<form asp-action="DeactivateTenantRole" method="post"><input type="hidden" name="id" value="@role.Id" /><button class="btn btn-sm btn-outline-danger">Deactivate</button></form>}</td></tr>}</tbody></table></div></div>

@@ -1,0 +1,22 @@
+@model BackupAdministrationViewModel
+@{
+    ViewData["Title"] = "Backup & recovery monitoring";
+}
+<div class="page-heading"><div><div class="eyebrow">RECOVERY</div><h1>Backup &amp; restore monitoring</h1><p class="muted">Status comes from provider records. No backup is called recoverable until a restore test succeeds.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Security home</a></div>
+<div class="row g-3 mb-4"><div class="col-md-4"><div class="panel p-3"><small class="muted">Provider</small><div class="h5 mb-0">@Model.Status.ProviderCode</div></div></div><div class="col-md-4"><div class="panel p-3"><small class="muted">Last successful backup</small><div class="h5 mb-0">@(Model.Status.LastSucceededAtUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm")??"Not reported")</div></div></div><div class="col-md-4"><div class="panel p-3"><small class="muted">Failed jobs · 30 days</small><div class="h5 mb-0">@Model.Status.RecentFailures</div></div></div></div>
+<div class="panel p-3 mb-4"><h2 class="h5">Provider job history</h2><div class="table-responsive"><table class="table"><thead><tr><th>Received</th><th>Provider job</th><th>Outcome</th><th>Started / finished</th><th>Size</th><th>Error</th></tr></thead><tbody>
+@foreach(var j in Model.Status.RecentJobs){<tr><td>@j.ReceivedAtUtc.ToLocalTime().ToString("dd MMM HH:mm")</td><td>@j.ProviderCode<div class="small muted">@j.ExternalJobId</div></td><td>@j.Outcome</td><td>@j.StartedAtUtc.ToLocalTime().ToString("dd MMM HH:mm")<div class="small muted">@j.CompletedAtUtc?.ToLocalTime().ToString("dd MMM HH:mm")</div></td><td>@(j.SizeBytes?.ToString("N0")??"—")</td><td>@j.ErrorCode</td></tr>}
+@if(Model.Status.RecentJobs.Count==0){<tr><td colspan="6" class="muted text-center py-3">No provider is configured or no job has reported.</td></tr>}</tbody></table></div></div>
+<div class="panel p-4 mb-4"><h2 class="h5">Record a restore test</h2><p class="small muted">Record evidence after an actual restore attempt. Keep provider credentials out of the evidence reference.</p><form asp-action="RecordRestoreTest" method="post" class="row g-3">
+    <input type="hidden" name="TenantId" value="@Model.Status.TenantId" />
+    <div class="col-md-3"><label class="form-label">Backup job ID</label><select class="form-select" name="BackupJobRecordId"><option value="">Unlinked</option>@foreach(var j in Model.Status.RecentJobs.Where(x=>x.Outcome==BackupOutcome.Succeeded)){<option value="@j.Id">@j.ProviderCode · @j.CompletedAtUtc?.ToLocalTime().ToString("dd MMM HH:mm")</option>}</select></div>
+    <div class="col-md-3"><label class="form-label">Outcome</label><select class="form-select" name="Outcome"><option value="2">Succeeded</option><option value="3">Failed</option><option value="1">Running</option><option value="5">Cancelled</option></select></div>
+    <div class="col-md-3"><label class="form-label">Started</label><input class="form-control" type="datetime-local" name="StartedAtUtc" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required /></div>
+    <div class="col-md-3"><label class="form-label">Completed</label><input class="form-control" type="datetime-local" name="CompletedAtUtc" /></div>
+    <div class="col-md-4"><label class="form-label">Evidence reference</label><input class="form-control" name="EvidenceReference" maxlength="500" /></div>
+    <div class="col-md-8"><label class="form-label">Reason / test notes</label><input class="form-control" name="Reason" minlength="5" maxlength="1000" required /></div>
+    <div class="col-12"><button class="btn btn-primary">Record restore test</button></div>
+</form></div>
+<div class="panel p-3"><h2 class="h5">Restore test history</h2><div class="table-responsive"><table class="table"><thead><tr><th>Started</th><th>Outcome</th><th>Backup</th><th>Finished</th><th>Evidence</th><th>Notes</th><th>Recorded by</th></tr></thead><tbody>
+@foreach(var t in Model.RestoreTests){<tr><td>@t.StartedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td><td>@t.Outcome</td><td>@t.BackupJobRecordId</td><td>@t.CompletedAtUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td><td>@t.EvidenceReference</td><td>@t.Reason</td><td>@t.RecordedByUserId</td></tr>}
+@if(Model.RestoreTests.Count==0){<tr><td colspan="7" class="muted text-center py-3">No restore tests recorded.</td></tr>}</tbody></table></div></div>

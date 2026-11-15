@@ -1,0 +1,16 @@
+@if (TempData["Status"] is string status)
+{
+    <div class="alert alert-success alert-dismissible fade show app-alert" role="status" aria-live="polite">
+        <span class="app-alert-icon" aria-hidden="true">✓</span>
+        <span>@status</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss success message"></button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show app-alert" role="alert" aria-live="assertive">
+        <span class="app-alert-icon" aria-hidden="true">!</span>
+        <span>@error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss error message"></button>
+    </div>
+}
