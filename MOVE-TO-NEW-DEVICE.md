@@ -5,7 +5,12 @@ This repository includes the source code, EF Core migrations, and a SQL Server b
 ## On the new device
 
 1. Install the .NET 10 SDK and SQL Server Express LocalDB. Install `sqlcmd` if it is not included with your SQL Server tools.
-2. Clone the private GitHub repository.
+2. Clone the private GitHub repository:
+
+   ```powershell
+   git clone https://github.com/manojdeep0320-2401/DairyManagement.git
+   cd DairyManagement
+   ```
 3. From the repository folder, restore the database:
 
    ```powershell
